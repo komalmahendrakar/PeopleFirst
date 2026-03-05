@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogOut, LayoutDashboard, Terminal, Phone } from "lucide-react";
+import { Menu, X, LogOut, Terminal, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
@@ -14,7 +14,7 @@ import { useReality } from "./reality-context";
 
 /**
  * Terminal-style Phone Readout component
- * Features high-contrast neon glow and interactive physics.
+ * Reduced by 15% for better horizontal economy.
  */
 const PhoneReadout = ({ className }: { className?: string }) => {
   const { isAnime } = useReality();
@@ -22,7 +22,7 @@ const PhoneReadout = ({ className }: { className?: string }) => {
     <motion.div
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className={cn("relative group", className)}
+      className={cn("relative group scale-90 lg:scale-[0.85]", className)}
     >
       <a 
         href="tel:+919818339105" 
@@ -88,66 +88,62 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-[100] transition-all duration-300 px-6",
+        "fixed top-0 left-0 right-0 z-[100] transition-all duration-500 px-6 lg:px-12",
         scrolled 
-          ? cn("h-32 lg:h-44 bg-black/80 backdrop-blur-xl border-b-4", isAnime ? "border-cyber-cyan shadow-manga" : "border-emerald-500/20") 
-          : "h-40 lg:h-56 bg-transparent"
+          ? cn("h-48 lg:h-64 bg-black/80 backdrop-blur-xl border-b-4", isAnime ? "border-cyber-cyan shadow-manga" : "border-emerald-500/20") 
+          : "h-56 lg:h-72 bg-transparent"
       )}
     >
       <nav className="h-full max-w-7xl mx-auto flex items-center justify-between relative" aria-label="Main Navigation">
-        {/* Brand Logo stack with Obito Command Toggle beneath */}
-        <div className="flex flex-col gap-4 shrink-0 pt-4">
+        
+        {/* Zone 1: Brand & Vertical Obito Toggle (Fixed Width) */}
+        <div className="flex flex-col gap-4 w-64 shrink-0">
           <motion.div
             whileHover={{ scale: 1.02, rotate: isAnime ? -1 : 0 }}
-            className={cn("relative group", isAnime && "animate-glitch")}
+            className={cn("relative group w-fit", isAnime && "animate-glitch")}
           >
             <Link href="/" className="text-xl lg:text-3xl font-black italic tracking-tighter flex flex-col leading-none" aria-label="PeopleFirst Home">
               <span className={cn("text-white", isAnime && "border-b-4 border-cyber-cyan pb-1")}>PEOPLE</span>
               <span className={cn(isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500")}>FIRST</span>
             </Link>
-            {isAnime && (
-              <div className="absolute -top-4 -right-8 bg-cyber-yellow text-black text-[8px] font-black px-1 border border-black uppercase rotate-12">
-                Ver. 2.5
-              </div>
-            )}
           </motion.div>
 
-          {/* Obito Mask Reality Control Flank */}
-          <div className="hidden lg:block">
+          <div className="hidden lg:block -ml-4">
             <RealityToggle />
           </div>
         </div>
 
-        {/* Right Side Controls */}
-        <div className="hidden lg:flex flex-1 justify-end items-center gap-8">
-          <div className="flex items-center gap-8">
-            {navLinks.map((link) => (
-              <motion.div
-                key={link.name}
-                whileHover={{ scale: 1.1, x: 2, y: -2 }}
-                className="relative"
+        {/* Zone 2: Tactical HUD Links (Center) */}
+        <div className="hidden lg:flex flex-1 items-center justify-center gap-12">
+          {navLinks.map((link) => (
+            <motion.div
+              key={link.name}
+              whileHover={{ scale: 1.1, x: 2, y: -2 }}
+              className="relative"
+            >
+              <Link
+                href={link.href}
+                className={cn(
+                  "text-lg font-black uppercase tracking-[0.2em] transition-colors flex flex-col items-center group",
+                  isAnime ? "text-white hover:text-cyber-cyan" : "text-slate-300 hover:text-emerald-400 font-sans tracking-widest"
+                )}
               >
-                <Link
-                  href={link.href}
-                  className={cn(
-                    "text-lg font-black transition-colors flex flex-col items-center group",
-                    isAnime ? "text-white hover:text-cyber-cyan" : "text-slate-300 hover:text-emerald-400"
-                  )}
-                >
-                  <span className={cn(isAnime && "group-hover:cyber-text-glow uppercase italic")}>{link.name}</span>
-                  {isAnime && <span className="text-[8px] text-cyber-pink opacity-0 group-hover:opacity-100 uppercase font-bold tracking-widest">アクセス</span>}
-                </Link>
-              </motion.div>
-            ))}
-          </div>
+                <span className={cn(isAnime && "group-hover:cyber-text-glow italic")}>{link.name}</span>
+                {isAnime && <span className="text-[8px] text-cyber-pink opacity-0 group-hover:opacity-100 uppercase font-bold tracking-widest">アクセス</span>}
+              </Link>
+            </motion.div>
+          ))}
+        </div>
 
+        {/* Zone 3: Direct Line & Auth (Right) */}
+        <div className="hidden lg:flex shrink-0 items-center justify-end gap-6 w-80">
           <PhoneReadout />
 
           {user ? (
             <div className="flex items-center gap-4">
               {adminRole && (
                 <Button asChild variant="ghost" className={cn(
-                  "h-12 text-sm gap-2 px-6 font-black uppercase rounded-none",
+                  "h-12 w-32 text-sm gap-2 px-0 font-black uppercase rounded-none",
                   isAnime ? "bg-cyber-cyan text-black border-2 border-black shadow-manga" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                 )}>
                   <Link href="/admin">
@@ -160,7 +156,7 @@ export function Navbar() {
                 variant="outline" 
                 onClick={() => signOut(auth)}
                 className={cn(
-                  "h-12 text-sm gap-2 px-6 font-black uppercase rounded-none",
+                  "h-12 w-32 text-sm gap-2 px-0 font-black uppercase rounded-none",
                   isAnime ? "border-2 border-white text-white bg-transparent hover:bg-white hover:text-black" : "border-slate-700 text-slate-300 hover:bg-slate-800"
                 )}
               >
@@ -173,7 +169,7 @@ export function Navbar() {
               <Button 
                 asChild 
                 className={cn(
-                  "h-12 px-8 text-lg font-black uppercase relative overflow-hidden group rounded-none",
+                  "h-12 w-40 px-0 text-lg font-black uppercase relative overflow-hidden group rounded-none",
                   isAnime ? "bg-cyber-pink text-white border-2 border-black shadow-manga hover:shadow-manga-hover" : "bg-emerald-600 text-white hover:bg-emerald-500"
                 )}
               >
@@ -192,8 +188,8 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Layout (Toggle + Brand + Phone) */}
-        <div className="lg:hidden flex flex-1 justify-end items-center gap-4">
+        {/* Mobile Controls */}
+        <div className="lg:hidden flex items-center gap-4">
           <RealityToggle />
           <button 
             className={cn(
@@ -207,7 +203,7 @@ export function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile Nav */}
+      {/* Mobile Nav Overlay */}
       <AnimatePresence>
         {isOpen && (
           <motion.div

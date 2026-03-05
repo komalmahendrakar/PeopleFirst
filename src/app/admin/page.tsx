@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -47,7 +46,7 @@ export default function AdminDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto pt-32 px-6 space-y-8">
+        <div className="container mx-auto pt-80 px-6 space-y-8">
           <Skeleton className="h-12 w-64 mb-8 bg-slate-800 animate-pulse" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Skeleton className="h-32 rounded-xl bg-slate-800 animate-pulse" />
@@ -64,7 +63,7 @@ export default function AdminDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto pt-32 px-6 flex flex-col items-center justify-center text-center">
+        <div className="container mx-auto pt-80 px-6 flex flex-col items-center justify-center text-center">
           <ShieldAlert className="h-16 w-16 text-destructive mb-4" />
           <h1 className="text-3xl font-bold mb-2">Access Denied</h1>
           <p className="text-muted-foreground max-w-md">
@@ -78,7 +77,7 @@ export default function AdminDashboard() {
   return (
     <main className="min-h-screen bg-background pb-20">
       <Navbar />
-      <div className="container mx-auto pt-32 px-6">
+      <div className="container mx-auto pt-80 px-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
             <h1 className="text-4xl font-bold flex items-center gap-3">

@@ -119,7 +119,7 @@ export function Hero() {
 
   return (
     <section className={cn(
-      "relative min-h-[90vh] lg:min-h-screen flex flex-col items-center justify-center pt-10 lg:pt-16 overflow-hidden",
+      "relative min-h-screen flex flex-col items-center justify-center pt-56 lg:pt-80 overflow-hidden",
       isAnime ? "bg-background halftone-bg" : "bg-slate-950"
     )}>
       {/* Cinematic Overlays */}
@@ -146,7 +146,7 @@ export function Hero() {
         />
       </div>
 
-      <div className="container max-w-7xl mx-auto px-6 relative z-20 text-center flex flex-col items-center">
+      <div className="container max-w-7xl mx-auto px-6 relative z-10 text-center flex flex-col items-center">
         
         {/* Minimalist 2D Mascot - Anime Only */}
         <AnimatePresence>
@@ -189,7 +189,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="inline-block relative z-20 w-full"
+          className="inline-block relative z-10 w-full"
         >
           <span className={cn(
             "text-xs lg:text-sm font-black tracking-[0.5em] uppercase mb-4 block",
@@ -225,7 +225,7 @@ export function Hero() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
           className={cn(
-            "text-lg lg:text-[clamp(1.125rem,2.5vw,1.5rem)] text-white font-black max-w-2xl mx-auto mb-10 lg:mb-12 leading-tight uppercase italic relative z-20",
+            "text-lg lg:text-[clamp(1.125rem,2.5vw,1.5rem)] text-white font-black max-w-2xl mx-auto mb-10 lg:mb-12 leading-tight uppercase italic relative z-10",
             !isAnime && "font-sans not-italic font-medium text-slate-400 normal-case"
           )}
         >
@@ -236,7 +236,7 @@ export function Hero() {
           )}
         </motion.p>
         
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-8 lg:gap-12 mb-16 lg:mb-24 relative z-20">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-8 lg:gap-12 mb-16 lg:mb-24 relative z-10">
           <Magnetic strength={0.4} radius={80}>
             <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
               <Button asChild size="lg" className={cn(
@@ -296,7 +296,7 @@ export function Hero() {
         {/* Cyber Marquee with Pixel Bot */}
         <div 
           className={cn(
-            "relative w-screen lg:w-full overflow-visible py-6 lg:py-10 bg-black border-y-4 z-20 group transition-all",
+            "relative w-screen lg:w-full overflow-visible py-6 lg:py-10 bg-black border-y-4 z-10 group transition-all",
             isAnime ? "border-cyber-cyan" : "border-emerald-500/20 bg-slate-900/50"
           )}
           onMouseEnter={() => setIsMarqueeHovered(true)}
