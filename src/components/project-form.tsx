@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { submitInquiry, reviewBriefAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, CheckCircle2, Bot, Sparkles, Send, Calendar as CalendarIcon, Wand2, Terminal, Target, Zap } from "lucide-react";
+import { Loader2, CheckCircle2, Bot, Send, Target, Zap, Terminal, Wand2 } from "lucide-react";
 import { useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -22,6 +22,8 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+
+type Currency = 'USD' | 'INR';
 
 /**
  * Manga Impact Frame Component
@@ -71,11 +73,47 @@ export function ProjectForm() {
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [aiReview, setAiReview] = useState<any>(null);
   const [confirmedReview, setConfirmedReview] = useState<string | null>(null);
+  
+  // Currency and Budget State
+  const [currency, setCurrency] = useState<Currency>('USD');
   const [budget, setBudget] = useState([10]);
+  const [isGlitched, setIsGlitched] = useState(false);
+  const [flashKatakana, setFlashKatakana] = useState(false);
+  
   const [message, setMessage] = useState("");
   const [showImpact, setShowImpact] = useState(false);
 
-  const budgetDisplay = `$${budget[0]}k - ${budget[0] >= 50 ? '50k+' : budget[0] + 10 + 'k'}`;
+  // Dynamic budget display logic
+  const getBudgetDisplay = () => {
+    if (currency === 'USD') {
+      const val = budget[0];
+      const symbol = '$';
+      const range = val >= 100 ? '100k+' : `${val}k - ${val + 10}k`;
+      return `${symbol}${range}`;
+    } else {
+      const val = budget[0];
+      const symbol = '₹';
+      const range = val >= 50 ? '50L+' : `${val}L - ${val + 5}L`;
+      return `${symbol}${range}`;
+    }
+  };
+
+  const budgetDisplay = getBudgetDisplay();
+
+  const handleCurrencyToggle = (newCurrency: Currency) => {
+    if (currency === newCurrency) return;
+    
+    // Trigger system change visuals
+    setIsGlitched(true);
+    setFlashKatakana(true);
+    setCurrency(newCurrency);
+    
+    // Reset budget slider to reasonable defaults for the currency
+    setBudget([newCurrency === 'USD' ? 10 : 5]);
+    
+    setTimeout(() => setIsGlitched(false), 200);
+    setTimeout(() => setFlashKatakana(false), 800);
+  };
 
   async function handleReviewWithAI() {
     if (!message.trim()) {
@@ -109,7 +147,6 @@ export function ProjectForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     
-    // Trigger Impact Frame
     setShowImpact(true);
     setTimeout(() => setShowImpact(false), 600);
 
@@ -127,6 +164,7 @@ export function ProjectForm() {
         inquirerName: formData.get("name") as string,
         companyName: formData.get("company") as string,
         budget: budgetDisplay,
+        currency: currency,
         projectBrief: message,
         submittedAt: new Date().toISOString(),
         status: "New",
@@ -228,7 +266,7 @@ export function ProjectForm() {
             >
               <div className="text-center mb-10 lg:mb-12 space-y-4">
                 <span className="text-cyber-pink text-xs lg:text-sm font-black tracking-[0.4em] uppercase">MISSION START // ミッション</span>
-                <h2 className="text-[clamp(2rem,7vw,4.5rem)] font-black italic tracking-tighter uppercase text-white font-industrial cyber-text-glow [text-shadow:4px_4px_0px_#000]">
+                <h2 className="text-[clamp(2.5rem,7vw,4.5rem)] font-black italic tracking-tighter uppercase text-white font-industrial cyber-text-glow [text-shadow:4px_4px_0px_#000]">
                   Enter the <span className="text-cyber-cyan">Brief</span>
                 </h2>
               </div>
@@ -245,7 +283,6 @@ export function ProjectForm() {
                 </div>
               ) : (
                 <div className="relative group">
-                  {/* CRT Scanline Overlay */}
                   <div className="absolute inset-0 pointer-events-none z-20 overflow-hidden border-[6px] border-black opacity-10">
                     <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,3px_100%]" />
                   </div>
@@ -288,17 +325,48 @@ export function ProjectForm() {
 
                           <div className="space-y-5 lg:space-y-6 relative w-full px-2 overflow-hidden">
                             <div className="flex flex-col items-center gap-3 lg:gap-4">
-                              <div className="flex items-center gap-2 lg:gap-3 self-start">
-                                <Label className="text-lg lg:text-xl font-black uppercase italic text-black">Credits / Budget</Label>
-                                <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">予算 // BUDGET</span>
+                              <div className="flex justify-between items-center w-full">
+                                <div className="flex items-center gap-2 lg:gap-3">
+                                  <Label className="text-lg lg:text-xl font-black uppercase italic text-black">Credits / Budget</Label>
+                                  <span className={cn(
+                                    "text-[8px] lg:text-[10px] font-black text-destructive uppercase tracking-widest transition-all",
+                                    flashKatakana ? "animate-glitch cyber-text-glow text-cyber-cyan" : "animate-pulse"
+                                  )}>
+                                    {flashKatakana ? "通貨 // CURRENCY" : "予算 // BUDGET"}
+                                  </span>
+                                </div>
+                                
+                                {/* Currency Toggle */}
+                                <div className="flex border-2 border-black">
+                                  {(['USD', 'INR'] as Currency[]).map((cur) => (
+                                    <button
+                                      key={cur}
+                                      type="button"
+                                      onClick={() => handleCurrencyToggle(cur)}
+                                      className={cn(
+                                        "px-3 py-1 text-[10px] font-black tracking-tighter transition-all",
+                                        currency === cur 
+                                          ? "bg-black text-cyber-pink shadow-[0_0_10px_rgba(255,0,255,0.4)]" 
+                                          : "bg-white text-black hover:bg-black/5"
+                                      )}
+                                    >
+                                      {cur}
+                                    </button>
+                                  ))}
+                                </div>
                               </div>
+                              
                               <div className="relative z-30 w-full text-center">
                                 <motion.span 
-                                  animate={{ 
-                                    scale: Math.min(1.1, (budget[0] / 50) + 0.9),
-                                    rotate: budget[0] > 40 ? [0, -1, 1, 0] : 0
+                                  animate={isGlitched ? { 
+                                    x: [-2, 2, -2, 0],
+                                    scale: [1, 1.1, 0.9, 1],
+                                    filter: ["hue-rotate(0deg)", "hue-rotate(90deg)", "hue-rotate(0deg)"]
+                                  } : { 
+                                    scale: Math.min(1.1, (budget[0] / (currency === 'USD' ? 100 : 50)) + 0.9),
+                                    rotate: budget[0] > (currency === 'USD' ? 80 : 40) ? [0, -1, 1, 0] : 0
                                   }}
-                                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                  transition={isGlitched ? { duration: 0.2 } : { type: "spring", stiffness: 300, damping: 20 }}
                                   className="inline-block text-2xl lg:text-[clamp(1.5rem,4vw,3.5rem)] font-black text-cyber-pink italic font-industrial uppercase drop-shadow-[0_0_12px_rgba(255,0,255,0.6)] leading-none"
                                 >
                                   {budgetDisplay}
@@ -306,8 +374,8 @@ export function ProjectForm() {
                               </div>
                             </div>
                             <Slider
-                              defaultValue={[10]}
-                              max={50}
+                              value={budget}
+                              max={currency === 'USD' ? 100 : 50}
                               step={5}
                               onValueChange={setBudget}
                               className="py-4 cursor-pointer relative z-30"
@@ -318,7 +386,7 @@ export function ProjectForm() {
                         {/* Right Column */}
                         <div className="space-y-6 lg:space-y-8 flex flex-col h-full">
                           <AnimatePresence>
-                            {budget[0] >= 20 && (
+                            {budget[0] >= (currency === 'USD' ? 20 : 10) && (
                               <motion.div
                                 initial={{ height: 0, opacity: 0 }}
                                 animate={{ height: "auto", opacity: 1 }}
