@@ -4,6 +4,7 @@ import { Services } from "@/components/services";
 import { ProjectForm } from "@/components/project-form";
 import { Toaster } from "@/components/ui/toaster";
 import { ScrollProgress } from "@/components/scroll-progress";
+import { SecurityAudit } from "@/components/security-audit";
 import { Github, Twitter, Linkedin } from "lucide-react";
 
 export default function Home() {
@@ -50,6 +51,10 @@ export default function Home() {
           </div>
         </div>
       </footer>
+      
+      {/* Infrastructure Audit Tool - Visible only when logged out */}
+      <SecurityAudit />
+      
       <Toaster />
     </main>
   );
