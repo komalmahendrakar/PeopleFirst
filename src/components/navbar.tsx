@@ -40,7 +40,7 @@ const PhoneReadout = ({ className }: { className?: string }) => {
           {isAnime ? "DIRECT PROJECT LINE" : "CONSULTATION LINE"}
         </span>
         <span className={cn(
-          "text-[clamp(1.125rem,2vw,1.875rem)] font-black italic tracking-tighter leading-none",
+          "text-[clamp(1rem,1.5vw,1.5rem)] font-black italic tracking-tighter leading-none",
           isAnime ? "text-cyber-cyan cyber-text-glow" : "text-white"
         )}>
           +91 9818 339105
@@ -88,17 +88,17 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-[60] transition-all duration-300 px-6",
+        "fixed top-0 left-0 right-0 z-[100] transition-all duration-300 px-6",
         scrolled 
           ? cn("h-20 lg:h-24 bg-black/80 backdrop-blur-xl border-b-4", isAnime ? "border-cyber-cyan shadow-manga" : "border-emerald-500/20") 
           : "h-24 lg:h-32 bg-transparent"
       )}
     >
-      <nav className="h-full max-w-7xl mx-auto flex items-center justify-between" aria-label="Main Navigation">
+      <nav className="h-full max-w-7xl mx-auto flex items-center relative" aria-label="Main Navigation">
         {/* Brand Logo with Glitch FX */}
         <motion.div
           whileHover={{ scale: 1.05, rotate: isAnime ? -2 : 0 }}
-          className={cn("relative group", isAnime && "animate-glitch")}
+          className={cn("relative group shrink-0", isAnime && "animate-glitch")}
         >
           <Link href="/" className="text-xl lg:text-3xl font-black italic tracking-tighter flex flex-col leading-none" aria-label="PeopleFirst Home">
             <span className={cn("text-white", isAnime && "border-b-4 border-cyber-cyan pb-1")}>PEOPLE</span>
@@ -111,8 +111,13 @@ export function Navbar() {
           )}
         </motion.div>
 
-        {/* Desktop Nav */}
-        <div className="hidden lg:flex items-center gap-8">
+        {/* Floating Reality Toggle - Absolute Center Centerpiece */}
+        <div className="absolute left-1/2 -translate-x-1/2 hidden lg:block z-[110]">
+          <RealityToggle />
+        </div>
+
+        {/* Right Side Controls */}
+        <div className="hidden lg:flex flex-1 justify-end items-center gap-8">
           <div className="flex items-center gap-8">
             {navLinks.map((link) => (
               <motion.div
@@ -134,9 +139,6 @@ export function Navbar() {
             ))}
           </div>
 
-          <RealityToggle />
-
-          {/* High-Visibility Phone Readout (Desktop) */}
           <PhoneReadout />
 
           {user ? (
@@ -189,9 +191,8 @@ export function Navbar() {
         </div>
 
         {/* Mobile Layout (Toggle + Brand + Phone) */}
-        <div className="lg:hidden flex items-center gap-4">
+        <div className="lg:hidden flex flex-1 justify-end items-center gap-4">
           <RealityToggle />
-          <PhoneReadout className="scale-75 md:scale-90" />
           <button 
             className={cn(
               "p-2 transition-colors",
