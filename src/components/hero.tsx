@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -253,9 +252,9 @@ export function Hero() {
           <div className="overflow-hidden flex backdrop-blur-sm bg-white/5">
             <motion.div 
               className="flex whitespace-nowrap items-center py-2"
-              animate={{ x: ["0%", "-50%"] }}
+              animate={isMarqueeHovered ? { x: undefined } : { x: ["0%", "-50%"] }}
               transition={{ 
-                duration: isMarqueeHovered ? 28 : 14, // 1.5x speed normally, 50% slowdown on hover
+                duration: 40, // Cinematic slow glide (2x reduction from previous)
                 repeat: Infinity, 
                 ease: "linear" 
               }}
@@ -264,15 +263,20 @@ export function Hero() {
                 <div key={i} className="flex items-center gap-8 lg:gap-16 px-4 lg:px-8">
                   <div className="flex items-center gap-6 lg:gap-8">
                     <span className={cn(
-                      "text-xl lg:text-3xl font-black italic uppercase tracking-tighter transition-all duration-300",
-                      isAnime ? "text-cyber-cyan" : "text-slate-400 not-italic font-sans text-lg"
+                      "text-xl lg:text-3xl font-black italic uppercase tracking-[0.5em] transition-all duration-300",
+                      isAnime ? "text-cyber-cyan" : "text-slate-200 not-italic font-sans text-lg"
                     )}
                     style={{
                       textShadow: isAnime 
-                        ? '0 0 10px rgba(0, 255, 255, 0.9), 0 0 20px rgba(0, 255, 255, 0.6), 0 0 40px rgba(0, 255, 255, 0.4)' 
+                        ? '0 0 12px rgba(0, 255, 255, 0.9), 0 0 25px rgba(0, 255, 255, 0.6), 0 0 50px rgba(0, 255, 255, 0.4)' 
                         : 'none'
                     }}>
-                      {item.text}
+                      {/* Bold 99.9% specifically as requested */}
+                      {item.text.includes("99.9%") ? (
+                        <>
+                          <span className={cn("font-black", isAnime ? "text-white" : "text-emerald-400")}>99.9%</span> SYSTEM UPTIME GUARANTEED
+                        </>
+                      ) : item.text}
                     </span>
                     <span className={cn(
                       "text-2xl lg:text-4xl animate-pulse shrink-0 transition-all", 
