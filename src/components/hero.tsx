@@ -106,7 +106,7 @@ export function Hero() {
 
   return (
     <section className={cn(
-      "relative min-h-screen flex flex-col items-center justify-center pt-24 lg:pt-32 overflow-hidden",
+      "relative min-h-screen flex flex-col items-center justify-center pt-32 lg:pt-48 overflow-hidden",
       isAnime ? "bg-background halftone-bg" : "bg-slate-950"
     )}>
       {/* Cinematic Overlays */}
@@ -160,12 +160,6 @@ export function Hero() {
           transition={{ duration: 0.5 }}
           className="inline-block relative z-10 w-full"
         >
-          <span className={cn(
-            "text-xs lg:text-sm font-black tracking-[0.5em] uppercase mb-4 block",
-            isAnime ? "text-cyber-cyan cyber-text-glow" : "text-emerald-500 font-sans"
-          )}>
-            {isAnime ? "ピープルファースト // PEOPLEFIRST" : "NEXT-GEN ENGINEERING STUDIO"}
-          </span>
           <h1 className={cn(
             "text-[clamp(3rem,8vw,6rem)] font-black italic tracking-tighter mb-8 text-white uppercase relative leading-[0.9]",
             !isAnime && "font-sans not-italic tracking-normal"

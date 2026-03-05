@@ -67,29 +67,25 @@ export function Navbar() {
         "h-20",
         scrolled 
           ? cn("bg-black/95 backdrop-blur-xl border-b-2", isAnime ? "border-cyber-cyan shadow-cyber-glow" : "border-emerald-500/20") 
-          : "bg-black/70 backdrop-blur-md border-b border-white/5"
+          : "bg-black/60 backdrop-blur-md border-b border-white/5"
       )}
     >
       <nav className="h-full max-w-7xl mx-auto flex items-center justify-between px-6 lg:px-10 relative" aria-label="Main Navigation">
         
-        {/* Zone 1: Brand & Toggle (Left Vertical Stack) */}
-        <div className="flex items-start gap-10 shrink-0 h-full pt-4 overflow-visible">
-          <div className="flex flex-col gap-2">
-            <Link 
-              href="/" 
-              className="flex flex-col leading-none transition-transform hover:scale-105" 
-              aria-label="PeopleFirst Home"
-            >
-              <span className="text-xl lg:text-2xl font-black italic tracking-tighter text-white">PEOPLE</span>
-              <span className={cn(
-                "text-xl lg:text-2xl font-black italic tracking-tighter",
-                isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"
-              )}>FIRST</span>
-            </Link>
-            <div className="hidden lg:block -ml-2">
-              <RealityToggle />
-            </div>
-          </div>
+        {/* Zone 1: Brand & Integrated Toggle (Left) */}
+        <div className="flex items-center gap-4 shrink-0">
+          <RealityToggle />
+          <Link 
+            href="/" 
+            className="flex flex-col leading-none transition-transform hover:scale-105 translate-y-[2px]" 
+            aria-label="PeopleFirst Home"
+          >
+            <span className="text-xl lg:text-2xl font-black italic tracking-tighter text-white">PEOPLE</span>
+            <span className={cn(
+              "text-xl lg:text-2xl font-black italic tracking-tighter",
+              isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"
+            )}>FIRST</span>
+          </Link>
         </div>
 
         {/* Zone 2: HUD Links (Center) */}
@@ -153,7 +149,6 @@ export function Navbar() {
 
         {/* Mobile Controls */}
         <div className="lg:hidden flex items-center gap-4">
-          <RealityToggle />
           <button 
             className={cn(
               "p-2",
