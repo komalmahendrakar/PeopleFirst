@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -9,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { submitInquiry } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Send, Target, Zap, Terminal, Bot, Check, Calendar as CalendarIcon } from "lucide-react";
+import { Loader2, Send, Target, Zap, Terminal, Bot, Check, Calendar as CalendarIcon, ShieldCheck } from "lucide-react";
 import { useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -194,7 +193,7 @@ export function ProjectForm() {
               </div>
 
               <form onSubmit={handleSubmit} className={cn(
-                "relative max-h-[700px] lg:max-h-[600px] overflow-hidden group",
+                "relative max-h-[750px] lg:max-h-[650px] overflow-hidden group",
                 isAnime ? "border-[6px] border-black bg-white shadow-[12px_12px_0px_0px_rgba(236,72,153,1)] halftone-bg" : "bg-slate-800 border border-emerald-500/10 rounded-2xl p-8"
               )}>
                 {/* HUD Scanline Overlay */}
@@ -265,8 +264,29 @@ export function ProjectForm() {
                             {date ? format(date, "PPP") : "SELECT TIMELINE"}
                           </Button>
                         </PopoverTrigger>
-                        <PopoverContent className={cn("w-auto p-0", isAnime ? "border-4 border-black rounded-none shadow-manga" : "")}>
-                          <Calendar mode="single" selected={date} onSelect={setDate} initialFocus />
+                        <PopoverContent className={cn(
+                          "w-auto p-0 z-[100] backdrop-blur-2xl bg-black/90 border-4 border-cyber-pink rounded-none shadow-[20px_20px_0px_0px_rgba(0,0,0,1)]",
+                          isAnime ? "" : "bg-slate-900 border-emerald-500/50"
+                        )}>
+                          <div className="flex flex-col">
+                            <Calendar mode="single" selected={date} onSelect={setDate} initialFocus />
+                            <div className="p-4 border-t border-white/10 bg-black/40">
+                              <Button 
+                                onClick={() => setIsCalendarOpen(false)}
+                                className={cn(
+                                  "w-full h-12 font-black uppercase italic rounded-none transition-all group overflow-hidden",
+                                  isAnime 
+                                    ? "bg-[#39FF14] text-black border-4 border-black hover:animate-[wiggle_0.1s_infinite] shadow-manga" 
+                                    : "bg-emerald-600 text-white"
+                                )}
+                              >
+                                <span className="relative z-10 flex items-center gap-2">
+                                  LOCK IN TIMELINE
+                                  <ShieldCheck className="h-5 w-5" />
+                                </span>
+                              </Button>
+                            </div>
+                          </div>
                         </PopoverContent>
                       </Popover>
                     </div>
