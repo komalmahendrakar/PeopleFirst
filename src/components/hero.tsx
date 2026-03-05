@@ -5,13 +5,72 @@ import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Zap } from "lucide-react";
 import Link from "next/link";
-import { motion, useScroll, useVelocity, useTransform, useSpring } from "framer-motion";
+import { motion, useScroll, useVelocity, useTransform, useSpring, AnimatePresence } from "framer-motion";
 import { Magnetic } from "@/components/magnetic";
+
+/**
+ * 8-Bit Pixel Bot Component
+ * Patrols the top edge of the marquee, jumps, and reacts to hover.
+ */
+const PixelBot = ({ isMarqueeHovered }: { isMarqueeHovered: boolean }) => {
+  return (
+    <motion.div
+      className="absolute -top-10 left-0 z-50 pointer-events-none"
+      initial={{ x: "0vw" }}
+      animate={!isMarqueeHovered ? {
+        x: ["2vw", "92vw", "2vw"],
+      } : {}}
+      transition={{
+        x: { duration: 15, repeat: Infinity, ease: "linear" },
+      }}
+    >
+      <motion.div
+        animate={!isMarqueeHovered ? {
+          y: [0, -50, 0, 0],
+          scaleY: [1, 1.2, 0.7, 1],
+          scaleX: [1, 0.8, 1.1, 1],
+        } : {
+          rotate: [0, -10, 10, -10, 0],
+          scale: 1.3,
+          y: -10
+        }}
+        transition={!isMarqueeHovered ? {
+          y: { duration: 3, repeat: Infinity, ease: "easeInOut", times: [0, 0.4, 0.5, 1] },
+          scaleY: { duration: 3, repeat: Infinity, times: [0, 0.4, 0.5, 0.6] },
+          scaleX: { duration: 3, repeat: Infinity, times: [0, 0.4, 0.5, 0.6] }
+        } : {
+          rotate: { duration: 0.4, repeat: Infinity },
+          scale: { type: "spring", stiffness: 300 }
+        }}
+        className="flex flex-col items-center"
+      >
+        {/* Pixel Bot SVG */}
+        <svg width="32" height="32" viewBox="0 0 32 32" className="filter drop-shadow-[0_0_12px_#00ffff]">
+          {/* Body */}
+          <rect x="8" y="8" width="16" height="16" fill="black" stroke="#00ffff" strokeWidth="2" />
+          {/* Eyes */}
+          <rect x="11" y="13" width="3" height="3" fill="#00ffff" />
+          <rect x="18" y="13" width="3" height="3" fill="#00ffff" />
+          {/* Antenna */}
+          <rect x="15" y="4" width="2" height="4" fill="#ff00ff" />
+          <rect x="14" y="2" width="4" height="2" fill="#ff00ff" />
+          {/* Feet */}
+          <rect x="10" y="24" width="4" height="2" fill="#00ffff" />
+          <rect x="18" y="24" width="4" height="2" fill="#00ffff" />
+        </svg>
+        <div className="mt-1 bg-cyber-cyan/20 px-1 text-[6px] font-black text-cyber-cyan border border-cyber-cyan/50 uppercase tracking-tighter">
+          Bot.v1
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
 
 export function Hero() {
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
   const [showSpeedLines, setShowSpeedLines] = useState(false);
+  const [isMarqueeHovered, setIsMarqueeHovered] = useState(false);
   
   const mouseX = useSpring(0, { damping: 30, stiffness: 200 });
   const mouseY = useSpring(0, { damping: 30, stiffness: 200 });
@@ -172,31 +231,47 @@ export function Hero() {
           <span className="text-[8px] font-black uppercase text-white/40 tracking-[0.3em]">Scroll</span>
         </motion.div>
 
-        {/* Cyber Marquee */}
-        <div className="relative w-full overflow-hidden py-10 bg-black border-y-4 border-cyber-cyan z-20">
-          <div className="flex whitespace-nowrap animate-marquee items-center">
+        {/* Cyber Marquee with Pixel Bot */}
+        <div 
+          className="relative w-full overflow-visible py-10 bg-black border-y-4 border-cyber-cyan z-20 group"
+          onMouseEnter={() => setIsMarqueeHovered(true)}
+          onMouseLeave={() => setIsMarqueeHovered(false)}
+        >
+          {/* 8-Bit Bot Balancing on the Edge */}
+          <PixelBot isMarqueeHovered={isMarqueeHovered} />
+
+          <div className="flex whitespace-nowrap animate-marquee items-center backdrop-blur-sm bg-white/5">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="flex items-center gap-16 px-8">
-                <div className="flex items-center gap-6">
-                  <span className="text-cyber-cyan text-3xl font-black italic uppercase tracking-tighter cyber-text-glow">
+              <div key={i} className="flex items-center gap-16 px-8 py-2">
+                <motion.div 
+                  whileHover={{ scale: 1.1 }}
+                  className="flex items-center gap-6"
+                >
+                  <span className="text-slate-100 text-2xl md:text-3xl font-black italic uppercase tracking-tighter cyber-text-glow font-industrial">
                     TRUSTED BY 20+ STARTUPS
                   </span>
-                  <span className="text-cyber-pink text-4xl animate-pulse">✦</span>
-                </div>
+                  <span className="text-cyber-cyan text-4xl animate-pulse">✦</span>
+                </motion.div>
                 
-                <div className="flex items-center gap-6">
-                  <span className="text-white text-3xl font-black italic uppercase tracking-tighter">
+                <motion.div 
+                  whileHover={{ scale: 1.1 }}
+                  className="flex items-center gap-6"
+                >
+                  <span className="text-white text-2xl md:text-3xl font-black italic uppercase tracking-tighter font-industrial">
                     99.9% UPTIME GUARANTEED
                   </span>
-                  <span className="text-cyber-cyan text-4xl animate-pulse">✦</span>
-                </div>
+                  <span className="text-cyber-pink text-4xl animate-pulse">✦</span>
+                </motion.div>
 
-                <div className="flex items-center gap-6">
-                  <span className="text-cyber-pink text-3xl font-black italic uppercase tracking-tighter pink-text-glow">
+                <motion.div 
+                  whileHover={{ scale: 1.1 }}
+                  className="flex items-center gap-6"
+                >
+                  <span className="text-slate-100 text-2xl md:text-3xl font-black italic uppercase tracking-tighter pink-text-glow font-industrial">
                     EMPATHY VISION ACTIVE
                   </span>
                   <span className="text-white text-4xl animate-pulse">✦</span>
-                </div>
+                </motion.div>
               </div>
             ))}
           </div>
@@ -213,7 +288,7 @@ export function Hero() {
           width: fit-content;
           animation: marquee 25s linear infinite;
         }
-        .animate-marquee:hover {
+        .group:hover .animate-marquee {
           animation-play-state: paused;
         }
       `}</style>
