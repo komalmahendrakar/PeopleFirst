@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { submitInquiry } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Send, Target, Zap, Terminal, Bot, Check, Calendar as CalendarIcon, ShieldCheck } from "lucide-react";
+import { Loader2, Send, Target, Zap, Terminal, AlertTriangle, RefreshCcw, Calendar as CalendarIcon, ShieldCheck } from "lucide-react";
 import { useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -67,8 +67,9 @@ export function ProjectForm() {
   const { toast } = useToast();
   const db = useFirestore();
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [aiResult, setAiResult] = useState<any>(null);
+  const [errorDetails, setErrorDetails] = useState<{ message: string; code: string } | null>(null);
   
   const [currency, setCurrency] = useState<Currency>('USD');
   const [budget, setBudget] = useState([10]);
@@ -96,37 +97,62 @@ export function ProjectForm() {
       setTimeout(() => setShowImpact(false), 200);
     }
     setLoading(true);
+    setStatus("idle");
+    setErrorDetails(null);
+
     const formData = new FormData(event.currentTarget);
     formData.set("budget", budgetDisplay);
     formData.set("message", message);
-    formData.set("launchDate", date ? format(date, "yyyy-MM-dd") : "Not specified");
     
-    const res = await submitInquiry(formData);
+    // Format launch date precisely for Firestore
+    const formattedDate = date ? format(date, "yyyy-MM-dd") : "Not specified";
+    formData.set("launchDate", formattedDate);
+    
+    try {
+      const res = await submitInquiry(formData);
 
-    if (res.success) {
-      const inquiryId = crypto.randomUUID();
-      const inquiryData = {
-        id: inquiryId,
-        inquirerName: formData.get("name") as string,
-        companyName: formData.get("company") as string,
-        budget: budgetDisplay,
-        currency: currency,
-        projectBrief: message,
-        submittedAt: new Date().toISOString(),
-        status: "New",
-        aiSummary: res.analysis?.summary || "",
-        aiCategory: res.analysis?.category || "Other",
-        preferredLaunchDate: formData.get("launchDate") as string
-      };
-      const docRef = doc(db, "projectInquiries", inquiryId);
-      setDocumentNonBlocking(docRef, inquiryData, { merge: true });
-      setSubmitted(true);
-      setAiResult(res.analysis);
-      toast({ title: isAnime ? "TRANSMISSION COMPLETE" : "REQUEST RECEIVED" });
-    } else {
-      toast({ variant: "destructive", title: "ERROR", description: "Please try again." });
+      if (res.success) {
+        const inquiryId = crypto.randomUUID();
+        const inquiryData = {
+          id: inquiryId,
+          inquirerName: formData.get("name") as string,
+          companyName: formData.get("company") as string,
+          budget: budgetDisplay,
+          currency: currency,
+          projectBrief: message,
+          submittedAt: new Date().toISOString(),
+          status: "New",
+          aiSummary: res.analysis?.summary || "",
+          aiCategory: res.analysis?.category || "Other",
+          preferredLaunchDate: formattedDate
+        };
+
+        // Collection Name Verification: 'projectInquiries' matches backend.json
+        const docRef = doc(db, "projectInquiries", inquiryId);
+        
+        // Using setDocumentNonBlocking to avoid UI thread blocking while surfacing permission errors
+        setDocumentNonBlocking(docRef, inquiryData, { merge: true });
+        
+        setStatus("success");
+        setAiResult(res.analysis);
+        toast({ title: isAnime ? "TRANSMISSION COMPLETE" : "REQUEST RECEIVED" });
+      } else {
+        setStatus("error");
+        setErrorDetails({ 
+          message: res.error || "Mission uplink failed.", 
+          code: String(res.code || "SYSTEM_ABORT") 
+        });
+      }
+    } catch (e: any) {
+      console.error("Critical Submission Error:", e);
+      setStatus("error");
+      setErrorDetails({ 
+        message: e.message || "Unknown terminal error.", 
+        code: "UNCAUGHT_EXCEPTION" 
+      });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   const SuccessView = () => (
@@ -169,8 +195,46 @@ export function ProjectForm() {
             </div>
           </div>
         )}
-        <Button onClick={() => setSubmitted(false)} className={cn("rounded-none font-black uppercase h-14 px-8", isAnime ? "bg-cyber-pink text-white border-4 border-black italic" : "bg-emerald-600 text-white")}>
+        <Button onClick={() => setStatus("idle")} className={cn("rounded-none font-black uppercase h-14 px-8", isAnime ? "bg-cyber-pink text-white border-4 border-black italic" : "bg-emerald-600 text-white")}>
           New Mission
+        </Button>
+      </div>
+    </motion.div>
+  );
+
+  const FailureView = () => (
+    <motion.div 
+      initial={{ opacity: 0, x: [-10, 10, -5, 5, 0] }}
+      animate={{ opacity: 1 }}
+      className={cn(
+        "max-w-2xl mx-auto p-6 lg:p-10",
+        isAnime ? "border-[6px] border-black bg-destructive shadow-[12px_12px_0px_0px_rgba(0,0,0,1)]" : "bg-destructive/10 border border-destructive/50 rounded-2xl"
+      )}
+    >
+      <div className={cn(
+        "p-8 text-center space-y-6 relative overflow-hidden",
+        isAnime ? "bg-black text-white border-4 border-white animate-glitch" : ""
+      )}>
+        <AlertTriangle className="h-16 w-16 mx-auto text-destructive" />
+        <div className="space-y-2">
+          <h3 className="text-3xl font-black uppercase italic font-industrial text-destructive">MISSION ABORTED</h3>
+          <p className="text-sm font-mono opacity-70">CRITICAL_SYSTEM_FAILURE // 致命的なエラー</p>
+        </div>
+        
+        <div className="p-4 bg-white/5 border-l-4 border-destructive text-left font-mono">
+          <p className="text-[10px] uppercase text-destructive font-black mb-1">ERROR_CODE: {errorDetails?.code}</p>
+          <p className="text-sm leading-tight italic">{errorDetails?.message}</p>
+        </div>
+
+        <Button 
+          onClick={() => setStatus("idle")} 
+          className={cn(
+            "w-full rounded-none font-black uppercase h-14 flex items-center gap-2",
+            isAnime ? "bg-white text-black border-4 border-black hover:bg-destructive hover:text-white" : "bg-destructive text-white"
+          )}
+        >
+          <RefreshCcw className="h-4 w-4" />
+          RETRY TRANSMISSION
         </Button>
       </div>
     </motion.div>
@@ -181,7 +245,8 @@ export function ProjectForm() {
       <ImpactFrame active={showImpact} />
       <div className="container max-w-7xl mx-auto px-6 relative z-10">
         <AnimatePresence mode="wait">
-          {submitted ? <SuccessView key="success" /> : (
+          {status === "success" ? <SuccessView key="success" /> : 
+           status === "error" ? <FailureView key="failure" /> : (
             <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-5xl mx-auto">
               <div className="text-center mb-10 space-y-4">
                 <span className={cn("text-xs font-black tracking-[0.4em] uppercase", isAnime ? "text-cyber-pink" : "text-emerald-500")}>
