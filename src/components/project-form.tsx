@@ -23,14 +23,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
 
 type Currency = 'USD' | 'INR';
 
@@ -76,12 +68,8 @@ export function ProjectForm() {
   const { toast } = useToast();
   const db = useFirestore();
   const [loading, setLoading] = useState(false);
-  const [reviewing, setReviewing] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [aiResult, setAiResult] = useState<any>(null);
-  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
-  const [aiReview, setAiReview] = useState<any>(null);
-  const [confirmedReview, setConfirmedReview] = useState<string | null>(null);
   
   const [currency, setCurrency] = useState<Currency>('USD');
   const [budget, setBudget] = useState([10]);
@@ -92,6 +80,7 @@ export function ProjectForm() {
   const [showImpact, setShowImpact] = useState(false);
   const [date, setDate] = useState<Date | undefined>();
   const [showCheck, setShowCheck] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   const getBudgetDisplay = () => {
     const val = budget[0];
@@ -128,22 +117,6 @@ export function ProjectForm() {
     );
   };
 
-  async function handleReviewWithAI() {
-    if (!message.trim()) {
-      toast({ variant: "destructive", title: "DATA VOID", description: "Input required for neural processing." });
-      return;
-    }
-    setReviewing(true);
-    const res = await reviewBriefAction({ projectBrief: message, budget: budgetDisplay });
-    if (res.success) {
-      setAiReview(res.review);
-      setIsReviewModalOpen(true);
-    } else {
-      toast({ variant: "destructive", title: "NEURAL ERROR", description: "AI processing failed." });
-    }
-    setReviewing(false);
-  }
-
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isAnime) {
@@ -171,7 +144,6 @@ export function ProjectForm() {
         status: "New",
         aiSummary: res.analysis?.summary || "",
         aiCategory: res.analysis?.category || "Other",
-        aiOptimizedSummary: confirmedReview || "",
         preferredLaunchDate: formData.get("launchDate") as string
       };
       const docRef = doc(db, "projectInquiries", inquiryId);
@@ -281,7 +253,13 @@ export function ProjectForm() {
                           <Label className={cn("text-xl font-black uppercase italic", !isAnime && "text-white not-italic font-sans text-sm")}>
                             {isAnime ? "Credits / Budget" : "Investment Range"}
                           </Label>
-                          {isAnime && <span className="text-[10px] font-black text-destructive uppercase tracking-widest animate-pulse">予算 // BUDGET</span>}
+                          {isAnime && (
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] font-black text-destructive uppercase tracking-widest animate-pulse">
+                                {flashKatakana ? "通貨" : "予算"} // {flashKatakana ? "CURRENCY" : "BUDGET"}
+                              </span>
+                            </div>
+                          )}
                         </div>
                         <div className={cn("flex border-2", isAnime ? "border-black" : "border-slate-700 rounded-lg overflow-hidden")}>
                           {(['USD', 'INR'] as Currency[]).map((cur) => (
@@ -300,7 +278,7 @@ export function ProjectForm() {
 
                   {/* Right Column */}
                   <div className="space-y-8 flex flex-col h-full">
-                    {/* Target Launch Date Field */}
+                    {/* Tactical Calendar Field */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
                         <Label className={cn("text-xl font-black uppercase italic", !isAnime && "text-white not-italic font-sans text-sm")}>
@@ -324,7 +302,7 @@ export function ProjectForm() {
                           </div>
                         )}
                       </div>
-                      <Popover>
+                      <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                         <PopoverTrigger asChild>
                           <Button
                             variant={"outline"}
@@ -340,19 +318,37 @@ export function ProjectForm() {
                             {date ? format(date, "PPP") : (isAnime ? "SELECT TIMELINE" : "Pick a date")}
                           </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0 border-4 border-black rounded-none shadow-manga" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={date}
-                            onSelect={(newDate) => {
-                              if (newDate) {
-                                setDate(newDate);
-                                setShowCheck(true);
-                                setTimeout(() => setShowCheck(false), 2000);
-                              }
-                            }}
-                            initialFocus
-                          />
+                        <PopoverContent 
+                          className={cn(
+                            "w-auto p-0 z-50 backdrop-blur-md",
+                            isAnime ? "border-4 border-black rounded-none shadow-manga bg-white" : "rounded-xl border border-emerald-500/20 bg-slate-900"
+                          )} 
+                          align="start"
+                        >
+                          <div className="p-4 flex flex-col items-center">
+                            <Calendar
+                              mode="single"
+                              selected={date}
+                              onSelect={(newDate) => {
+                                if (newDate) {
+                                  setDate(newDate);
+                                  setShowCheck(true);
+                                  setTimeout(() => setShowCheck(false), 2000);
+                                }
+                              }}
+                              initialFocus
+                              className={cn(isAnime ? "text-black" : "text-white")}
+                            />
+                            <Button 
+                              onClick={() => setIsCalendarOpen(false)}
+                              className={cn(
+                                "mt-4 w-full rounded-none font-black uppercase italic",
+                                isAnime ? "bg-black text-cyber-cyan border-2 border-black hover:bg-cyber-cyan hover:text-black" : "bg-emerald-600 text-white"
+                              )}
+                            >
+                              Confirm Timeline
+                            </Button>
+                          </div>
                         </PopoverContent>
                       </Popover>
                     </div>
