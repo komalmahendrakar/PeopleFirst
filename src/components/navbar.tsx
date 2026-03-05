@@ -13,7 +13,7 @@ import { RealityToggle } from "./reality-toggle";
 import { useReality } from "./reality-context";
 
 /**
- * Large Scale Phone Number HUD
+ * High-Visibility Project Line COORDINATES
  */
 const PhoneReadout = () => {
   const { isAnime } = useReality();
@@ -23,7 +23,7 @@ const PhoneReadout = () => {
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
       className={cn(
-        "text-xl lg:text-2xl font-black italic tracking-tighter transition-all",
+        "text-2xl lg:text-3xl font-black italic tracking-tighter transition-all",
         isAnime ? "text-cyber-cyan cyber-text-glow" : "text-emerald-500 font-sans not-italic"
       )}
     >
@@ -66,27 +66,29 @@ export function Navbar() {
         "fixed top-0 left-0 right-0 z-[100] transition-all duration-500",
         "h-20",
         scrolled 
-          ? cn("bg-black/90 backdrop-blur-xl border-b-2", isAnime ? "border-cyber-cyan shadow-cyber-glow" : "border-emerald-500/20") 
-          : "bg-black/60 backdrop-blur-md border-b border-white/5"
+          ? cn("bg-black/95 backdrop-blur-xl border-b-2", isAnime ? "border-cyber-cyan shadow-cyber-glow" : "border-emerald-500/20") 
+          : "bg-black/70 backdrop-blur-md border-b border-white/5"
       )}
     >
       <nav className="h-full max-w-7xl mx-auto flex items-center justify-between px-6 lg:px-10 relative" aria-label="Main Navigation">
         
-        {/* Zone 1: Brand & Toggle (Left) */}
-        <div className="flex items-center gap-6 shrink-0">
-          <Link 
-            href="/" 
-            className="flex flex-col leading-none translate-y-[2px] transition-transform hover:scale-105" 
-            aria-label="PeopleFirst Home"
-          >
-            <span className="text-lg lg:text-xl font-black italic tracking-tighter text-white">PEOPLE</span>
-            <span className={cn(
-              "text-lg lg:text-xl font-black italic tracking-tighter",
-              isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"
-            )}>FIRST</span>
-          </Link>
-          <div className="hidden lg:block">
-            <RealityToggle />
+        {/* Zone 1: Brand & Toggle (Left Vertical Stack) */}
+        <div className="flex items-start gap-10 shrink-0 h-full pt-4 overflow-visible">
+          <div className="flex flex-col gap-2">
+            <Link 
+              href="/" 
+              className="flex flex-col leading-none transition-transform hover:scale-105" 
+              aria-label="PeopleFirst Home"
+            >
+              <span className="text-xl lg:text-2xl font-black italic tracking-tighter text-white">PEOPLE</span>
+              <span className={cn(
+                "text-xl lg:text-2xl font-black italic tracking-tighter",
+                isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"
+              )}>FIRST</span>
+            </Link>
+            <div className="hidden lg:block -ml-2">
+              <RealityToggle />
+            </div>
           </div>
         </div>
 
@@ -97,7 +99,7 @@ export function Navbar() {
               key={link.name}
               href={link.href}
               className={cn(
-                "text-sm font-black uppercase tracking-[0.4em] transition-all hover:scale-110",
+                "text-sm font-black uppercase tracking-[0.5em] transition-all hover:scale-110",
                 isAnime ? "text-white hover:text-cyber-cyan cyber-text-glow" : "text-slate-300 hover:text-emerald-400 font-sans"
               )}
             >
@@ -138,7 +140,7 @@ export function Navbar() {
             <Button 
               asChild 
               className={cn(
-                "h-10 px-6 text-xs font-black uppercase relative overflow-hidden group rounded-none",
+                "h-10 px-6 text-xs font-black uppercase relative overflow-hidden group rounded-none min-w-[120px]",
                 isAnime ? "bg-cyber-pink text-white border-2 border-black" : "bg-emerald-600 text-white"
               )}
             >

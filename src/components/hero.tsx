@@ -106,7 +106,7 @@ export function Hero() {
 
   return (
     <section className={cn(
-      "relative min-h-screen flex flex-col items-center justify-center pt-64 lg:pt-96 overflow-hidden",
+      "relative min-h-screen flex flex-col items-center justify-center pt-24 lg:pt-32 overflow-hidden",
       isAnime ? "bg-background halftone-bg" : "bg-slate-950"
     )}>
       {/* Cinematic Overlays */}
@@ -167,7 +167,7 @@ export function Hero() {
             {isAnime ? "ピープルファースト // PEOPLEFIRST" : "NEXT-GEN ENGINEERING STUDIO"}
           </span>
           <h1 className={cn(
-            "text-[clamp(2.5rem,10vw,7rem)] font-black italic tracking-tighter mb-8 text-white uppercase relative leading-[0.9]",
+            "text-[clamp(3rem,8vw,6rem)] font-black italic tracking-tighter mb-8 text-white uppercase relative leading-[0.9]",
             !isAnime && "font-sans not-italic tracking-normal"
           )}>
             {isAnime ? (
@@ -252,7 +252,7 @@ export function Hero() {
               <div key={i} className="flex items-center gap-8 lg:gap-16 px-4 lg:px-8 py-2">
                 <div className="flex items-center gap-4 lg:gap-6">
                   <span className={cn(
-                    "text-xl lg:text-3xl font-black italic uppercase tracking-tighter font-industrial",
+                    "text-xl lg:text-3xl font-black italic uppercase tracking-tighter",
                     isAnime ? "text-slate-100 cyber-text-glow" : "text-slate-400 not-italic font-sans text-lg"
                   )}>
                     {isAnime ? "TRUSTED BY 20+ STARTUPS" : "PARTNERED WITH GLOBAL ENTERPRISES"}

@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useSpring, useMotionValue } from "framer-motion";
+import { motion, AnimatePresence, useSpring, useMotionValue, useTransform } from "framer-motion";
 import { useReality } from "./reality-context";
 import { cn } from "@/lib/utils";
 
 /**
  * RealityToggle: Sentient Obito Mask Piece
- * Refined for Sleek HUD (72px scale).
+ * 100px Scale Tactical Centerpiece
  */
 export function RealityToggle() {
   const { isAnime, toggleReality } = useReality();
@@ -15,12 +15,11 @@ export function RealityToggle() {
   const [isSpinning, setIsSpinning] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Mouse tracking for the "Gaze" effect
+  // Mouse tracking for Pupil "Gaze"
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  // Spring configuration for smooth pupil following
-  const springConfig = { damping: 20, stiffness: 150 };
+  const springConfig = { damping: 25, stiffness: 200 };
   const pupilX = useSpring(mouseX, springConfig);
   const pupilY = useSpring(mouseY, springConfig);
 
@@ -33,10 +32,9 @@ export function RealityToggle() {
       
       const dist = Math.sqrt(Math.pow(e.clientX - centerX, 2) + Math.pow(e.clientY - centerY, 2));
       
-      if (dist < 150) {
-        // Limit movement within eye socket
-        const moveX = ((e.clientX - centerX) / 150) * 4;
-        const moveY = ((e.clientY - centerY) / 150) * 4;
+      if (dist < 200) {
+        const moveX = ((e.clientX - centerX) / 200) * 8;
+        const moveY = ((e.clientY - centerY) / 200) * 8;
         mouseX.set(moveX);
         mouseY.set(moveY);
       } else {
@@ -49,20 +47,17 @@ export function RealityToggle() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, [mouseX, mouseY]);
 
-  const handleToggle = async () => {
+  const handleToggle = () => {
     setIsSpinning(true);
     setTimeout(() => {
       toggleReality();
     }, 250);
-    
-    setTimeout(() => {
-      setIsSpinning(false);
-    }, 500);
+    setTimeout(() => setIsSpinning(false), 500);
   };
 
   const SharinganEye = () => (
     <motion.div
-      className="absolute z-30 w-8 h-8 flex items-center justify-center pointer-events-none"
+      className="absolute z-30 w-10 h-10 flex items-center justify-center pointer-events-none"
       style={{ x: pupilX, y: pupilY }}
       animate={isSpinning ? { 
         rotate: 720,
@@ -74,11 +69,11 @@ export function RealityToggle() {
         duration: 0.5,
         ease: "easeInOut"
       } : {
-        rotate: { duration: 10, repeat: Infinity, ease: "linear" }
+        rotate: { duration: 15, repeat: Infinity, ease: "linear" }
       }}
     >
       {isAnime ? (
-        <svg viewBox="0 0 100 100" className="w-full h-full filter drop-shadow-[0_0_8px_#ef4444]">
+        <svg viewBox="0 0 100 100" className="w-full h-full filter drop-shadow-[0_0_12px_#ef4444]">
           <circle cx="50" cy="50" r="48" fill="#ef4444" stroke="black" strokeWidth="2" />
           <circle cx="50" cy="50" r="15" fill="black" />
           <g transform="rotate(0 50 50)">
@@ -92,34 +87,41 @@ export function RealityToggle() {
           </g>
         </svg>
       ) : (
-        <svg viewBox="0 0 100 100" className="w-full h-full opacity-80 filter drop-shadow-[0_0_8px_#94a3b8]">
-          <circle cx="50" cy="50" r="48" fill="#94a3b8" />
-          <circle cx="50" cy="50" r="40" fill="none" stroke="#475569" strokeWidth="1.5" />
-          <circle cx="50" cy="50" r="30" fill="none" stroke="#475569" strokeWidth="1.5" />
-          <circle cx="50" cy="50" r="20" fill="none" stroke="#475569" strokeWidth="1.5" />
-          <circle cx="50" cy="50" r="10" fill="#1e293b" />
+        <svg viewBox="0 0 100 100" className="w-full h-full opacity-90 filter drop-shadow-[0_0_12px_#94a3b8]">
+          <circle cx="50" cy="50" r="48" fill="#1e293b" stroke="#475569" strokeWidth="2" />
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#475569" strokeWidth="1" />
+          <circle cx="50" cy="50" r="30" fill="none" stroke="#475569" strokeWidth="1" />
+          <circle cx="50" cy="50" r="20" fill="none" stroke="#475569" strokeWidth="1" />
+          <circle cx="50" cy="50" r="10" fill="#94a3b8" />
         </svg>
       )}
     </motion.div>
   );
 
   return (
-    <div className="relative flex items-center gap-4 h-16" ref={containerRef}>
-      {/* HUD-integrated Labels */}
-      <div className="flex flex-col items-center justify-center h-full">
-        <span className={cn(
-          "text-[8px] font-black uppercase tracking-widest transition-all duration-300",
-          isAnime ? "text-cyber-cyan cyber-text-glow scale-110" : "text-muted-foreground/30"
-        )}>
-          {isAnime ? "ACTIVE" : "ANM"}
-        </span>
-        <div className="h-4 w-px bg-white/10 my-1" />
-        <span className={cn(
-          "text-[8px] font-black uppercase tracking-widest transition-all duration-300",
-          !isAnime ? "text-emerald-500 scale-110" : "text-muted-foreground/30"
-        )}>
-          {!isAnime ? "ACTIVE" : "CRP"}
-        </span>
+    <div className="relative flex flex-row items-center gap-6 py-4" ref={containerRef}>
+      {/* Vertical Status Strips */}
+      <div className="flex flex-col gap-8 justify-center h-full">
+        <motion.span 
+          animate={isAnime ? { scale: [1, 1.1, 1], opacity: [0.3, 1, 0.3] } : { opacity: 0.2 }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className={cn(
+            "text-[10px] font-black uppercase tracking-[0.4em] rotate-90 origin-center whitespace-nowrap",
+            isAnime ? "text-cyber-cyan cyber-text-glow" : "text-white/20"
+          )}
+        >
+          ANIME
+        </motion.span>
+        <motion.span 
+          animate={!isAnime ? { scale: [1, 1.1, 1], opacity: [0.3, 1, 0.3] } : { opacity: 0.2 }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className={cn(
+            "text-[10px] font-black uppercase tracking-[0.4em] rotate-90 origin-center whitespace-nowrap",
+            !isAnime ? "text-emerald-500" : "text-white/20"
+          )}
+        >
+          CORP
+        </motion.span>
       </div>
 
       <button
@@ -127,51 +129,75 @@ export function RealityToggle() {
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         className="relative group focus:outline-none"
-        aria-label="Reality Toggle"
+        aria-label="Kamui Toggle"
       >
-        {/* Kamui Distortion */}
-        <motion.div
-          initial={false}
-          animate={isHovered ? { scale: 1.5, rotate: 360, opacity: 0.3 } : { scale: 0, rotate: 0, opacity: 0 }}
-          className="absolute inset-0 pointer-events-none z-0"
-        >
-          <svg viewBox="0 0 100 100" className="w-full h-full text-white/20">
-            <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="4 8" />
-          </svg>
-        </motion.div>
+        {/* Kamui Spatial Distortion (Swirl) */}
+        <AnimatePresence>
+          {isHovered && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.5, rotate: 0 }}
+              animate={{ opacity: 0.4, scale: 1.8, rotate: 360 }}
+              exit={{ opacity: 0, scale: 0.5, rotate: 720 }}
+              transition={{ duration: 0.8, ease: "anticipate" }}
+              className="absolute inset-0 pointer-events-none z-0"
+            >
+              <svg viewBox="0 0 200 200" className="w-full h-full text-white/10">
+                <path 
+                  d="M100,20 C140,20 180,60 180,100 C180,140 140,180 100,180 C60,180 20,140 20,100 C20,60 60,20 100,20" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  strokeWidth="2" 
+                  strokeDasharray="20 10" 
+                />
+              </svg>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {/* Refined Mask Chassis (72px) */}
-        <div className="relative w-[72px] h-[72px] flex items-center justify-center transition-all duration-500 group-hover:scale-105">
+        {/* Obito Mask Chassis (100px) */}
+        <div className="relative w-[100px] h-[100px] flex items-center justify-center transition-transform duration-500 hover:scale-105">
           <svg viewBox="0 0 100 100" className={cn(
             "w-full h-full transition-all duration-500",
-            isAnime ? "drop-shadow-[0_0_15px_rgba(239,68,68,0.4)]" : "drop-shadow-[0_0_12px_rgba(16,185,129,0.2)]"
+            isAnime ? "drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]" : "drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]"
           )}>
-            <circle cx="50" cy="50" r="48" fill="#f97316" stroke="black" strokeWidth="3" />
+            <circle cx="50" cy="50" r="48" fill="#f97316" stroke="black" strokeWidth="4" />
+            
+            {/* Digital Texture Overlays */}
             <defs>
-              <pattern id="mask-scan-small" x="0" y="0" width="100%" height="4px" patternUnits="userSpaceOnUse">
-                <line x1="0" y1="0" x2="100%" y2="0" stroke="black" strokeWidth="1" opacity="0.15" />
+              <pattern id="mask-scan" x="0" y="0" width="100%" height="4px" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="100%" y2="0" stroke="black" strokeWidth="1.5" opacity="0.2" />
               </pattern>
             </defs>
-            <circle cx="50" cy="50" r="48" fill="url(#mask-scan-small)" />
-            <path d="M50 50 C 95 40, 95 10, 50 5 C 5 10, 5 40, 50 50 M50 50 C 95 60, 95 90, 50 95 C 5 90, 5 60, 50 50" fill="none" stroke="black" strokeWidth="1.5" opacity="0.4" />
-            <circle cx="50" cy="50" r="18" fill="black" />
+            <circle cx="50" cy="50" r="48" fill="url(#mask-scan)" />
+            
+            {/* Spiral Pattern */}
+            <path 
+              d="M50 50 C 90 40, 90 10, 50 5 C 10 10, 10 40, 50 50 M50 50 C 90 60, 90 90, 50 95 C 10 90, 10 60, 50 50" 
+              fill="none" 
+              stroke="black" 
+              strokeWidth="2" 
+              opacity="0.6"
+            />
+            <circle cx="50" cy="50" r="22" fill="black" />
           </svg>
+
+          {/* Eye Thumb */}
           <div className="absolute inset-0 flex items-center justify-center">
             <SharinganEye />
           </div>
         </div>
 
-        {/* Pulse Circle */}
+        {/* Pulse Ripple */}
         <AnimatePresence>
           {isHovered && (
             <motion.div
-              initial={{ scale: 0.8, opacity: 0.5 }}
-              animate={{ scale: 2, opacity: 0 }}
+              initial={{ scale: 0.8, opacity: 0.6 }}
+              animate={{ scale: 2.2, opacity: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 1, repeat: Infinity }}
+              transition={{ duration: 1.5, repeat: Infinity }}
               className={cn(
                 "absolute inset-0 rounded-full border-2",
-                isAnime ? "border-cyber-pink/30" : "border-emerald-500/20"
+                isAnime ? "border-cyber-pink/40" : "border-emerald-500/20"
               )}
             />
           )}
