@@ -37,7 +37,7 @@ const ImpactFrame = ({ active }: { active: boolean }) => (
         className="fixed inset-0 z-[100] bg-white pointer-events-none flex items-center justify-center overflow-hidden"
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle,transparent_20%,black_100%)] opacity-20" />
-        <svg width="100%" height="100%" viewBox="0 0 1000 1000" className="scale-150">
+        <svg width="100%" height="100%" viewBox="0 0 1000 1000" className="scale-125 lg:scale-150">
           {[...Array(36)].map((_, i) => (
             <line 
               key={i}
@@ -52,7 +52,7 @@ const ImpactFrame = ({ active }: { active: boolean }) => (
         <motion.div 
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1.5, opacity: 1 }}
-          className="text-9xl font-black italic uppercase text-black z-10 font-industrial tracking-tighter"
+          className="text-7xl lg:text-9xl font-black italic uppercase text-black z-10 font-industrial tracking-tighter"
         >
           IMPACT!!
         </motion.div>
@@ -159,42 +159,42 @@ export function ProjectForm() {
     <motion.div 
       initial={{ opacity: 0, rotate: -5 }}
       animate={{ opacity: 1, rotate: 0 }}
-      className="manga-card bg-cyber-cyan p-10 max-w-2xl mx-auto text-black border-[6px] border-black shadow-[12px_12px_0px_0px_rgba(236,72,153,1)]"
+      className="manga-card bg-cyber-cyan p-6 lg:p-10 max-w-2xl mx-auto text-black border-[6px] border-black shadow-[12px_12px_0px_0px_rgba(236,72,153,1)]"
     >
-      <div className="bg-white border-4 border-black p-8 text-center space-y-8 relative overflow-hidden halftone-bg">
+      <div className="bg-white border-4 border-black p-6 lg:p-8 text-center space-y-6 lg:space-y-8 relative overflow-hidden halftone-bg">
         <motion.div
           animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
           transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3 }}
         >
-          <Target className="h-24 w-24 mx-auto text-cyber-pink" />
+          <Target className="h-16 w-16 lg:h-24 lg:w-24 mx-auto text-cyber-pink" />
         </motion.div>
 
         <div className="space-y-2">
-          <h3 className="text-5xl font-black italic tracking-tighter uppercase font-industrial">MISSION LOGGED</h3>
-          <p className="text-xl font-bold italic uppercase">
+          <h3 className="text-3xl lg:text-5xl font-black italic tracking-tighter uppercase font-industrial">MISSION LOGGED</h3>
+          <p className="text-base lg:text-xl font-bold italic uppercase">
             Initial routing confirmed. Stand by for neural analysis.
           </p>
         </div>
         
         {aiResult && (
-          <div className="bg-black text-white p-6 border-4 border-cyber-cyan text-left">
-            <div className="flex items-center gap-3 mb-4">
-              <Terminal className="h-8 w-8 text-cyber-cyan" />
-              <p className="font-black text-xl italic uppercase cyber-text-glow font-industrial">ROUTING_LOG.EXE</p>
+          <div className="bg-black text-white p-4 lg:p-6 border-4 border-cyber-cyan text-left">
+            <div className="flex items-center gap-2 lg:gap-3 mb-4">
+              <Terminal className="h-6 w-6 lg:h-8 lg:w-8 text-cyber-cyan" />
+              <p className="font-black text-lg lg:text-xl italic uppercase cyber-text-glow font-industrial">ROUTING_LOG.EXE</p>
             </div>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <p className="text-[10px] uppercase text-cyber-cyan font-black">CATEGORY</p>
-                  <p className="font-black italic text-lg">{aiResult.category}</p>
+                  <p className="text-[8px] lg:text-[10px] uppercase text-cyber-cyan font-black">CATEGORY</p>
+                  <p className="font-black italic text-base lg:text-lg">{aiResult.category}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] uppercase text-cyber-cyan font-black">TEAM_UNIT</p>
-                  <p className="font-black italic text-lg">{aiResult.recommendedTeam}</p>
+                  <p className="text-[8px] lg:text-[10px] uppercase text-cyber-cyan font-black">TEAM_UNIT</p>
+                  <p className="font-black italic text-base lg:text-lg">{aiResult.recommendedTeam}</p>
                 </div>
               </div>
-              <div className="pt-4 border-t-2 border-white/20">
-                <p className="text-sm italic font-bold leading-tight">{aiResult.rationale}</p>
+              <div className="pt-2 lg:pt-4 border-t-2 border-white/20">
+                <p className="text-xs lg:text-sm italic font-bold leading-tight">{aiResult.rationale}</p>
               </div>
             </div>
           </div>
@@ -202,7 +202,7 @@ export function ProjectForm() {
 
         <Button 
           onClick={() => { setSubmitted(false); setAiResult(null); setConfirmedReview(null); setMessage(""); }} 
-          className="bg-cyber-pink text-white border-4 border-black font-black uppercase rounded-none h-16 px-12 italic hover:animate-glitch"
+          className="bg-cyber-pink text-white border-4 border-black font-black uppercase rounded-none h-14 lg:h-16 px-8 lg:px-12 italic hover:animate-glitch"
         >
           Initialize New Mission
         </Button>
@@ -211,10 +211,10 @@ export function ProjectForm() {
   );
 
   return (
-    <section id="start-project" className="py-20 bg-background relative overflow-hidden halftone-bg">
+    <section id="start-project" className="py-16 lg:py-24 bg-background relative overflow-hidden halftone-bg">
       <ImpactFrame active={showImpact} />
       
-      <div className="container mx-auto px-6 relative z-10">
+      <div className="container max-w-7xl mx-auto px-6 relative z-10">
         <AnimatePresence mode="wait">
           {submitted ? (
             <SuccessView key="success" />
@@ -226,22 +226,22 @@ export function ProjectForm() {
               exit={{ opacity: 0, x: -50 }}
               className="max-w-5xl mx-auto"
             >
-              <div className="text-center mb-12 space-y-4">
-                <span className="text-cyber-pink text-sm font-black tracking-[0.4em] uppercase">MISSION START // ミッション</span>
-                <h2 className="text-6xl md:text-7xl font-black italic tracking-tighter uppercase text-white font-industrial cyber-text-glow [text-shadow:4px_4px_0px_#000]">
+              <div className="text-center mb-10 lg:mb-12 space-y-4">
+                <span className="text-cyber-pink text-xs lg:text-sm font-black tracking-[0.4em] uppercase">MISSION START // ミッション</span>
+                <h2 className="text-[clamp(2rem,7vw,4.5rem)] font-black italic tracking-tighter uppercase text-white font-industrial cyber-text-glow [text-shadow:4px_4px_0px_#000]">
                   Enter the <span className="text-cyber-cyan">Brief</span>
                 </h2>
               </div>
 
               {loading ? (
-                <div className="space-y-12 text-center py-20">
+                <div className="space-y-8 text-center py-16 lg:py-20">
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                   >
-                    <Loader2 className="h-32 w-32 text-cyber-cyan mx-auto" />
+                    <Loader2 className="h-20 w-20 lg:h-32 lg:w-32 text-cyber-cyan mx-auto" />
                   </motion.div>
-                  <p className="text-4xl font-black italic uppercase cyber-text-glow font-industrial">INITIALIZING_NEURAL_LINK...</p>
+                  <p className="text-2xl lg:text-4xl font-black italic uppercase cyber-text-glow font-industrial">INITIALIZING_NEURAL_LINK...</p>
                 </div>
               ) : (
                 <div className="relative group">
@@ -252,45 +252,45 @@ export function ProjectForm() {
                   
                   <form 
                     onSubmit={handleSubmit} 
-                    className="manga-card bg-cyber-cyan p-1 border-[6px] border-black shadow-[12px_12px_0px_0px_rgba(236,72,153,1)] overflow-hidden relative"
+                    className="manga-card bg-cyber-cyan p-0.5 lg:p-1 border-[4px] lg:border-[6px] border-black shadow-[8px_8px_0px_0px_rgba(236,72,153,1)] lg:shadow-[12px_12px_0px_0px_rgba(236,72,153,1)] overflow-hidden relative"
                   >
-                    <div className="bg-white border-4 border-black p-8 md:p-10 halftone-bg relative z-10 max-h-[85vh] overflow-y-auto">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+                    <div className="bg-white border-4 border-black p-6 lg:p-10 halftone-bg relative z-10 max-h-[85vh] overflow-y-auto">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-8 lg:gap-y-10">
                         {/* Left Column */}
-                        <div className="space-y-8">
-                          <div className="space-y-4">
-                            <div className="flex items-center gap-3">
-                              <Label htmlFor="name" className="text-xl font-black uppercase italic text-black">Operator Name</Label>
-                              <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">名前 // NAME</span>
+                        <div className="space-y-6 lg:space-y-8">
+                          <div className="space-y-3 lg:space-y-4">
+                            <div className="flex items-center gap-2 lg:gap-3">
+                              <Label htmlFor="name" className="text-lg lg:text-xl font-black uppercase italic text-black">Operator Name</Label>
+                              <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">名前 // NAME</span>
                             </div>
                             <Input 
                               id="name" 
                               name="name" 
                               placeholder="OPERATOR_01" 
                               required 
-                              className="h-16 border-4 border-black rounded-none bg-white text-black font-black italic text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/20" 
+                              className="h-12 lg:h-16 border-2 lg:border-4 border-black rounded-none bg-white text-black font-black italic text-lg lg:text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/20" 
                             />
                           </div>
 
-                          <div className="space-y-4">
-                            <div className="flex items-center gap-3">
-                              <Label htmlFor="company" className="text-xl font-black uppercase italic text-black">Guild / Company</Label>
-                              <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">ギルド // GUILD</span>
+                          <div className="space-y-3 lg:space-y-4">
+                            <div className="flex items-center gap-2 lg:gap-3">
+                              <Label htmlFor="company" className="text-lg lg:text-xl font-black uppercase italic text-black">Guild / Company</Label>
+                              <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">ギルド // GUILD</span>
                             </div>
                             <Input 
                               id="company" 
                               name="company" 
                               placeholder="CORP_ENT_01" 
                               required 
-                              className="h-16 border-4 border-black rounded-none bg-white text-black font-black italic text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/20" 
+                              className="h-12 lg:h-16 border-2 lg:border-4 border-black rounded-none bg-white text-black font-black italic text-lg lg:text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/20" 
                             />
                           </div>
 
-                          <div className="space-y-6 relative w-full px-2 overflow-hidden">
-                            <div className="flex flex-col items-center gap-4">
-                              <div className="flex items-center gap-3 self-start">
-                                <Label className="text-xl font-black uppercase italic text-black">Credits / Budget</Label>
-                                <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">予算 // BUDGET</span>
+                          <div className="space-y-5 lg:space-y-6 relative w-full px-2 overflow-hidden">
+                            <div className="flex flex-col items-center gap-3 lg:gap-4">
+                              <div className="flex items-center gap-2 lg:gap-3 self-start">
+                                <Label className="text-lg lg:text-xl font-black uppercase italic text-black">Credits / Budget</Label>
+                                <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">予算 // BUDGET</span>
                               </div>
                               <div className="relative z-30 w-full text-center">
                                 <motion.span 
@@ -299,7 +299,7 @@ export function ProjectForm() {
                                     rotate: budget[0] > 40 ? [0, -1, 1, 0] : 0
                                   }}
                                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                                  className="inline-block text-4xl font-black text-cyber-pink italic font-industrial uppercase drop-shadow-[0_0_12px_rgba(255,0,255,0.6)] leading-none"
+                                  className="inline-block text-2xl lg:text-[clamp(1.5rem,4vw,3.5rem)] font-black text-cyber-pink italic font-industrial uppercase drop-shadow-[0_0_12px_rgba(255,0,255,0.6)] leading-none"
                                 >
                                   {budgetDisplay}
                                 </motion.span>
@@ -316,44 +316,44 @@ export function ProjectForm() {
                         </div>
 
                         {/* Right Column */}
-                        <div className="space-y-8 flex flex-col h-full">
+                        <div className="space-y-6 lg:space-y-8 flex flex-col h-full">
                           <AnimatePresence>
                             {budget[0] >= 20 && (
                               <motion.div
                                 initial={{ height: 0, opacity: 0 }}
                                 animate={{ height: "auto", opacity: 1 }}
-                                className="space-y-4 overflow-hidden"
+                                className="space-y-3 lg:space-y-4 overflow-hidden"
                               >
-                                <div className="flex items-center gap-3">
-                                  <Label htmlFor="launchDate" className="text-xl font-black uppercase italic text-black flex items-center gap-2">
-                                    <Target className="h-5 w-5 text-cyber-pink" />
+                                <div className="flex items-center gap-2 lg:gap-3">
+                                  <Label htmlFor="launchDate" className="text-lg lg:text-xl font-black uppercase italic text-black flex items-center gap-2">
+                                    <Target className="h-4 w-4 lg:h-5 lg:w-5 text-cyber-pink" />
                                     Target Launch Date
                                   </Label>
-                                  <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">期限 // DEADLINE</span>
+                                  <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">期限 // DEADLINE</span>
                                 </div>
                                 <Input 
                                   id="launchDate" 
                                   name="launchDate" 
                                   type="date" 
-                                  className="h-16 border-4 border-black rounded-none bg-white text-black font-black italic text-xl focus:border-cyber-cyan focus:bg-cyber-yellow" 
+                                  className="h-12 lg:h-16 border-2 lg:border-4 border-black rounded-none bg-white text-black font-black italic text-lg lg:text-xl focus:border-cyber-cyan focus:bg-cyber-yellow" 
                                 />
                               </motion.div>
                             )}
                           </AnimatePresence>
 
-                          <div className="space-y-4 flex-grow flex flex-col">
+                          <div className="space-y-3 lg:space-y-4 flex-grow flex flex-col">
                             <div className="flex justify-between items-center">
-                              <div className="flex items-center gap-3">
-                                <Label htmlFor="message" className="text-xl font-black uppercase italic text-black">Mission Brief</Label>
-                                <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">ブリーフ // BRIEF</span>
+                              <div className="flex items-center gap-2 lg:gap-3">
+                                <Label htmlFor="message" className="text-lg lg:text-xl font-black uppercase italic text-black">Mission Brief</Label>
+                                <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">ブリーフ // BRIEF</span>
                               </div>
                               <Button
                                 type="button"
                                 onClick={handleReviewWithAI}
                                 disabled={reviewing || !message.trim()}
-                                className="bg-black text-cyber-cyan border-4 border-black font-black uppercase text-[10px] h-9 rounded-none hover:bg-cyber-pink hover:text-white transition-all shadow-manga"
+                                className="bg-black text-cyber-cyan border-2 lg:border-4 border-black font-black uppercase text-[8px] lg:text-[10px] h-8 lg:h-9 rounded-none hover:bg-cyber-pink hover:text-white transition-all shadow-manga"
                               >
-                                {reviewing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+                                {reviewing ? <Loader2 className="h-3 w-3 lg:h-4 lg:w-4 animate-spin" /> : <Wand2 className="h-3 w-3 lg:h-4 lg:w-4" />}
                                 NEURAL.AUDIT
                               </Button>
                             </div>
@@ -364,16 +364,16 @@ export function ProjectForm() {
                               onChange={(e) => setMessage(e.target.value)}
                               placeholder="DEFINE_OBJECTIVES_OPERATOR..."
                               required
-                              rows={5}
-                              className="flex-grow border-4 border-black rounded-none bg-white text-black font-bold italic text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/10 min-h-[160px]"
+                              rows={4}
+                              className="flex-grow border-2 lg:border-4 border-black rounded-none bg-white text-black font-bold italic text-lg lg:text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/10 min-h-[120px] lg:min-h-[160px]"
                             />
                             {confirmedReview && (
                               <motion.p 
                                 initial={{ scale: 0.8 }}
                                 animate={{ scale: 1 }}
-                                className="text-[10px] text-cyber-pink font-black flex items-center gap-2 uppercase italic cyber-text-glow mt-2"
+                                className="text-[8px] lg:text-[10px] text-cyber-pink font-black flex items-center gap-2 uppercase italic cyber-text-glow mt-2"
                               >
-                                <CheckCircle2 className="h-4 w-4" /> DATA_OPTIMIZED_FOR_AI_PROCESSING
+                                <CheckCircle2 className="h-3 w-3 lg:h-4 lg:w-4" /> DATA_OPTIMIZED_FOR_AI_PROCESSING
                               </motion.p>
                             )}
                           </div>
@@ -382,18 +382,18 @@ export function ProjectForm() {
                         {/* Bottom Full-Width CTA */}
                         <div className="col-span-full pt-4">
                           <motion.div 
-                            whileHover={{ scale: 1.02 }} 
-                            whileTap={{ scale: 0.95 }}
+                            whileHover={{ scale: 1.01 }} 
+                            whileTap={{ scale: 0.98 }}
                             className="relative group/btn"
                           >
                             <Button
                               type="submit"
                               disabled={loading}
-                              className="w-full h-24 text-3xl bg-cyber-pink text-white border-[6px] border-black shadow-manga hover:shadow-manga-hover rounded-none font-black italic uppercase transition-all group-hover/btn:animate-glitch font-industrial relative overflow-hidden"
+                              className="w-full h-16 lg:h-24 text-xl lg:text-3xl bg-cyber-pink text-white border-[4px] lg:border-[6px] border-black shadow-manga hover:shadow-manga-hover rounded-none font-black italic uppercase transition-all group-hover/btn:animate-glitch font-industrial relative overflow-hidden"
                             >
-                              <span className="relative z-10 flex items-center justify-center gap-6">
+                              <span className="relative z-10 flex items-center justify-center gap-4 lg:gap-6">
                                 TRANSMIT INQUIRY
-                                <Send className="h-10 w-10" />
+                                <Send className="h-6 w-6 lg:h-10 lg:w-10" />
                               </span>
                               <motion.div 
                                 className="absolute inset-0 bg-white/20 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000" 
@@ -412,48 +412,48 @@ export function ProjectForm() {
       </div>
 
       <Dialog open={isReviewModalOpen} onOpenChange={setIsReviewModalOpen}>
-        <DialogContent className="bg-white border-[8px] border-black max-w-2xl text-black rounded-none p-10 shadow-[12px_12px_0px_0px_rgba(0,0,0,1)]">
-          <DialogHeader className="mb-8">
-            <DialogTitle className="text-5xl font-black italic uppercase flex items-center gap-4 font-industrial">
-              <Bot className="text-cyber-pink h-16 w-16" />
+        <DialogContent className="bg-white border-[6px] lg:border-[8px] border-black max-w-2xl text-black rounded-none p-6 lg:p-10 shadow-[12px_12px_0px_0px_rgba(0,0,0,1)]">
+          <DialogHeader className="mb-6 lg:mb-8">
+            <DialogTitle className="text-3xl lg:text-5xl font-black italic uppercase flex items-center gap-3 lg:gap-4 font-industrial">
+              <Bot className="text-cyber-pink h-12 w-12 lg:h-16 lg:w-16" />
               PM.Neural_Audit
             </DialogTitle>
-            <DialogDescription className="text-black font-bold text-xl uppercase italic border-b-4 border-black pb-4">
+            <DialogDescription className="text-black font-bold text-lg lg:text-xl uppercase italic border-b-2 lg:border-b-4 border-black pb-2 lg:pb-4">
               MISSION_PARAMETERS_INTERPRETED_BY_CENTRAL_INTEL.
             </DialogDescription>
           </DialogHeader>
 
           {aiReview && (
-            <div className="space-y-8 my-6">
-              <div className="grid gap-6">
-                <div className="bg-cyber-cyan/10 p-6 border-4 border-black relative">
-                  <h4 className="text-black font-black uppercase text-xs italic tracking-widest mb-2 bg-cyber-cyan inline-block px-2 border-2 border-black">Core Objective</h4>
-                  <p className="text-xl font-bold italic leading-tight">{aiReview.coreObjective}</p>
+            <div className="space-y-4 lg:space-y-8 my-4 lg:my-6">
+              <div className="grid gap-4 lg:gap-6">
+                <div className="bg-cyber-cyan/10 p-4 lg:p-6 border-2 lg:border-4 border-black relative">
+                  <h4 className="text-black font-black uppercase text-[8px] lg:text-xs italic tracking-widest mb-1 lg:mb-2 bg-cyber-cyan inline-block px-2 border border-black">Core Objective</h4>
+                  <p className="text-lg lg:text-xl font-bold italic leading-tight">{aiReview.coreObjective}</p>
                 </div>
-                <div className="bg-cyber-pink/10 p-6 border-4 border-black relative">
-                  <h4 className="text-black font-black uppercase text-xs italic tracking-widest mb-2 bg-cyber-pink text-white inline-block px-2 border-2 border-black">Technical Requirements</h4>
-                  <p className="text-xl font-bold italic leading-tight">{aiReview.technicalRequirements}</p>
+                <div className="bg-cyber-pink/10 p-4 lg:p-6 border-2 lg:border-4 border-black relative">
+                  <h4 className="text-black font-black uppercase text-[8px] lg:text-xs italic tracking-widest mb-1 lg:mb-2 bg-cyber-pink text-white inline-block px-2 border border-black">Technical Requirements</h4>
+                  <p className="text-lg lg:text-xl font-bold italic leading-tight">{aiReview.technicalRequirements}</p>
                 </div>
-                <div className="bg-cyber-yellow/10 p-6 border-4 border-black relative">
-                  <h4 className="text-black font-black uppercase text-xs italic tracking-widest mb-2 bg-cyber-yellow inline-block px-2 border-2 border-black">Value Proposition</h4>
-                  <p className="text-xl font-bold italic leading-tight">{aiReview.valueProposition}</p>
+                <div className="bg-cyber-yellow/10 p-4 lg:p-6 border-2 lg:border-4 border-black relative">
+                  <h4 className="text-black font-black uppercase text-[8px] lg:text-xs italic tracking-widest mb-1 lg:mb-2 bg-cyber-yellow inline-block px-2 border border-black">Value Proposition</h4>
+                  <p className="text-lg lg:text-xl font-bold italic leading-tight">{aiReview.valueProposition}</p>
                 </div>
               </div>
               <motion.p 
                 animate={{ opacity: [1, 0.5, 1] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
-                className="text-center italic text-cyber-pink font-black text-2xl cyber-text-glow uppercase font-industrial"
+                className="text-center italic text-cyber-pink font-black text-xl lg:text-2xl cyber-text-glow uppercase font-industrial"
               >
                 {aiReview.confirmationQuestion}
               </motion.p>
             </div>
           )}
 
-          <DialogFooter className="flex flex-col sm:flex-row gap-6">
+          <DialogFooter className="flex flex-col sm:flex-row gap-4 lg:gap-6">
             <Button 
               variant="outline" 
               onClick={() => setIsReviewModalOpen(false)}
-              className="h-20 flex-1 rounded-none border-4 border-black text-black font-black uppercase italic text-xl hover:bg-black hover:text-white transition-all"
+              className="h-14 lg:h-20 flex-1 rounded-none border-2 lg:border-4 border-black text-black font-black uppercase italic text-lg lg:text-xl hover:bg-black hover:text-white transition-all"
             >
               Manual Edit
             </Button>
@@ -467,7 +467,7 @@ export function ProjectForm() {
                   description: "Tactical brief updated.",
                 });
               }}
-              className="h-20 flex-1 bg-cyber-cyan text-black border-4 border-black font-black uppercase italic text-xl hover:bg-cyber-pink hover:text-white transition-all shadow-manga"
+              className="h-14 lg:h-20 flex-1 bg-cyber-cyan text-black border-2 lg:border-4 border-black font-black uppercase italic text-lg lg:text-xl hover:bg-cyber-pink hover:text-white transition-all shadow-manga"
             >
               Sync & Close
             </Button>

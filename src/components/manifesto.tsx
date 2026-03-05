@@ -28,7 +28,7 @@ export function Manifesto() {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.8,
+        staggerChildren: 0.6,
         delayChildren: 0.3,
       },
     },
@@ -37,9 +37,9 @@ export function Manifesto() {
   const itemVariants = {
     hidden: { 
       opacity: 0, 
-      scale: 1.5,
-      y: 50,
-      filter: "blur(10px)"
+      scale: 1.2,
+      y: 30,
+      filter: "blur(8px)"
     },
     visible: { 
       opacity: 1, 
@@ -48,7 +48,7 @@ export function Manifesto() {
       filter: "blur(0px)",
       transition: { 
         type: "spring", 
-        damping: 12, 
+        damping: 15, 
         stiffness: 100 
       }
     },
@@ -56,25 +56,25 @@ export function Manifesto() {
 
   const shakeVariants = {
     visible: {
-      x: [0, -10, 10, -5, 5, 0],
-      transition: { duration: 0.4 }
+      x: [0, -5, 5, -3, 3, 0],
+      transition: { duration: 0.3 }
     }
   };
 
   return (
     <section 
       ref={containerRef}
-      className="py-48 relative overflow-hidden bg-black flex items-center justify-center min-h-[70vh]"
+      className="py-24 lg:py-48 relative overflow-hidden bg-black flex items-center justify-center min-h-[60vh] lg:min-h-[70vh]"
     >
       {/* Background Mesh Gradient */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] bg-[radial-gradient(circle,rgba(0,255,255,0.08)_0%,transparent_70%)] opacity-50" />
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(at_top_left,rgba(255,0,255,0.05)_0%,transparent_50%)]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] h-[90vw] bg-[radial-gradient(circle,rgba(0,255,255,0.06)_0%,transparent_70%)] opacity-50" />
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(at_top_left,rgba(255,0,255,0.03)_0%,transparent_50%)]" />
       </div>
 
       {/* Speed Line Background Pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-10 flex items-center justify-center overflow-hidden">
-        <svg width="100%" height="100%" viewBox="0 0 1000 1000" className="scale-150 rotate-12">
+        <svg width="100%" height="100%" viewBox="0 0 1000 1000" className="scale-125 lg:scale-150 rotate-12">
           <defs>
             <pattern id="katakana-pattern" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
               <text x="10" y="30" fontSize="12" fill="white" className="font-bold opacity-30">システム</text>
@@ -84,7 +84,7 @@ export function Manifesto() {
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#katakana-pattern)" />
-          {/* Burst Speed Lines - Rendered only on client to avoid hydration mismatch */}
+          {/* Burst Speed Lines */}
           {mounted && [...Array(24)].map((_, i) => (
             <line 
               key={i}
@@ -99,24 +99,24 @@ export function Manifesto() {
         </svg>
       </div>
 
-      <div className="container mx-auto px-6 relative z-10">
+      <div className="container max-w-7xl mx-auto px-6 relative z-10">
         {/* Philosphy Label */}
-        <div className="absolute -left-4 top-1/2 -translate-y-1/2 -rotate-90 hidden lg:block">
-          <span className="text-[10px] font-black uppercase tracking-[0.8em] text-cyber-cyan cyber-text-glow whitespace-nowrap">
+        <div className="absolute -left-6 top-1/2 -translate-y-1/2 -rotate-90 hidden xl:block">
+          <span className="text-[8px] font-black uppercase tracking-[0.6em] text-cyber-cyan cyber-text-glow whitespace-nowrap">
             OUR PHILOSOPHY // 哲学
           </span>
         </div>
 
         {/* Large Neon Quotes */}
-        <div className="absolute -top-12 left-1/2 -translate-x-[200px] text-cyber-pink opacity-20">
-          <Quote className="h-48 w-48 rotate-180" />
+        <div className="absolute -top-6 lg:-top-12 left-1/2 -translate-x-[150px] lg:-translate-x-[200px] text-cyber-pink opacity-10 lg:opacity-20">
+          <Quote className="h-32 w-32 lg:h-48 lg:w-48 rotate-180" />
         </div>
 
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
-          className="text-center space-y-8"
+          className="text-center space-y-4 lg:space-y-8"
         >
           {sentences.map((sentence, idx) => (
             <motion.div
@@ -126,7 +126,7 @@ export function Manifesto() {
             >
               <motion.h2
                 variants={shakeVariants}
-                className="text-4xl md:text-7xl lg:text-8xl font-black italic tracking-tighter text-white uppercase font-playfair drop-shadow-[0_0_15px_rgba(0,255,255,0.4)] leading-none"
+                className="text-[clamp(1.75rem,5vw,5.5rem)] font-black italic tracking-tighter text-white uppercase font-playfair drop-shadow-[0_0_15px_rgba(0,255,255,0.4)] leading-tight lg:leading-none"
               >
                 {sentence}
               </motion.h2>
@@ -137,11 +137,11 @@ export function Manifesto() {
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ delay: 2.8, duration: 1 }}
-            className="flex flex-col items-end mt-16 max-w-4xl mx-auto pr-8"
+            transition={{ delay: 2.2, duration: 1 }}
+            className="flex flex-col items-end mt-10 lg:mt-16 max-w-4xl mx-auto pr-4 lg:pr-8"
           >
             <div className="relative group">
-              <p className="font-caveat text-4xl md:text-5xl text-cyber-cyan pink-text-glow -rotate-3">
+              <p className="font-caveat text-3xl lg:text-5xl text-cyber-cyan pink-text-glow -rotate-3">
                 - The PeopleFirst Way
               </p>
               
@@ -149,19 +149,19 @@ export function Manifesto() {
               <motion.div
                 initial={{ scale: 0, rotate: -45 }}
                 animate={isInView ? { scale: 1, rotate: -15 } : {}}
-                transition={{ delay: 3.5, type: "spring" }}
-                className="absolute -right-12 -top-8 border-4 border-cyber-pink text-cyber-pink p-1 rounded-sm flex flex-col items-center justify-center opacity-80"
+                transition={{ delay: 3, type: "spring" }}
+                className="absolute -right-8 -top-6 border-2 lg:border-4 border-cyber-pink text-cyber-pink p-0.5 lg:p-1 rounded-sm flex flex-col items-center justify-center opacity-80"
               >
-                <CheckCircle className="h-4 w-4" />
-                <span className="text-[8px] font-black uppercase tracking-tighter">Verified</span>
+                <CheckCircle className="h-3 w-3 lg:h-4 lg:w-4" />
+                <span className="text-[6px] lg:text-[8px] font-black uppercase tracking-tighter">Verified</span>
               </motion.div>
             </div>
           </motion.div>
         </motion.div>
 
         {/* Closing Neon Quotes */}
-        <div className="absolute -bottom-12 left-1/2 translate-x-[150px] text-cyber-pink opacity-20">
-          <Quote className="h-48 w-48" />
+        <div className="absolute -bottom-6 lg:-bottom-12 left-1/2 translate-x-[100px] lg:translate-x-[150px] text-cyber-pink opacity-10 lg:opacity-20">
+          <Quote className="h-32 w-32 lg:h-48 lg:w-48" />
         </div>
       </div>
     </section>
