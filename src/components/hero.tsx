@@ -11,8 +11,6 @@ import { cn } from "@/lib/utils";
 
 /**
  * 8-Bit Guardian Bot V2
- * A massive, sentient NPC that patrols the marquee with mechanical stepping, 
- * sentient observation, and high-altitude jumps.
  */
 const PixelBot = ({ isMarqueeHovered }: { isMarqueeHovered: boolean }) => {
   return (
@@ -23,18 +21,16 @@ const PixelBot = ({ isMarqueeHovered }: { isMarqueeHovered: boolean }) => {
         x: ["2vw", "88vw", "2vw"],
       } : {}}
       transition={{
-        x: { duration: 40, repeat: Infinity, ease: "linear" }, // Slower, massive patrol speed
+        x: { duration: 40, repeat: Infinity, ease: "linear" },
       }}
     >
       <motion.div
         animate={!isMarqueeHovered ? {
-          // 10s NPC Behavior Loop: Walk (4s) -> Observe (3s) -> Jump (3s)
           y: [0, -4, 0, -4, 0, 0, 0, -140, 0, 0],
           rotate: [0, -5, 5, -5, 5, 0, 0, 0, 0, 0],
           scaleY: [1, 1, 1, 1, 1, 1, 1, 1.3, 0.6, 1],
           scaleX: [1, 1, 1, 1, 1, 1, 1, 0.8, 1.2, 1],
         } : {
-          // Sentient Wave on cursor proximity
           rotate: [0, -8, 8, -8, 0],
           scale: 1.1,
           y: -10
@@ -50,34 +46,26 @@ const PixelBot = ({ isMarqueeHovered }: { isMarqueeHovered: boolean }) => {
         }}
         className="flex flex-col items-center"
       >
-        {/* Pixel Bot SVG - Scaled 3x */}
         <svg 
           viewBox="0 0 32 32" 
           className="w-12 h-12 lg:w-16 lg:h-16 filter drop-shadow-[0_0_20px_rgba(0,255,255,1)]"
         >
-          {/* Main Chassis */}
           <rect x="6" y="8" width="20" height="18" fill="black" stroke="#00ffff" strokeWidth="2.5" />
-          {/* Sentient Optics with Pulse */}
           <motion.rect 
             x="10" y="13" width="4" height="4" fill="#00ffff"
             animate={!isMarqueeHovered ? { opacity: [1, 0.4, 1] } : {}}
-            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            transition={{ duration: 1.5, repeat: Infinity }}
           />
           <motion.rect 
             x="18" y="13" width="4" height="4" fill="#00ffff"
             animate={!isMarqueeHovered ? { opacity: [1, 0.4, 1] } : {}}
-            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
+            transition={{ duration: 1.5, repeat: Infinity, delay: 0.2 }}
           />
-          {/* Tactical Antenna */}
           <rect x="15" y="2" width="2" height="6" fill="#ff00ff" />
           <rect x="13" y="1" width="6" height="2" fill="#ff00ff" />
-          {/* Mechanical Steppers */}
           <rect x="8" y="26" width="6" height="3" fill="#00ffff" />
           <rect x="18" y="26" width="6" height="3" fill="#00ffff" />
         </svg>
-        <div className="mt-1 lg:mt-2 bg-cyber-cyan/30 px-2 py-0.5 text-[6px] lg:text-[8px] font-black text-cyber-cyan border border-black uppercase tracking-tighter backdrop-blur-md shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-          GUARDIAN_NPC_V2
-        </div>
       </motion.div>
     </motion.div>
   );
@@ -113,13 +101,12 @@ export function Hero() {
     };
   }, [scrollVelocity, mouseX, mouseY]);
 
-  // Mascot Parallax
   const mascotX = useTransform(mouseX, [0, 1920], [15, -15]);
   const mascotY = useTransform(mouseY, [0, 1080], [10, -10]);
 
   return (
     <section className={cn(
-      "relative min-h-screen flex flex-col items-center justify-center pt-56 lg:pt-80 overflow-hidden",
+      "relative min-h-screen flex flex-col items-center justify-center pt-64 lg:pt-96 overflow-hidden",
       isAnime ? "bg-background halftone-bg" : "bg-slate-950"
     )}>
       {/* Cinematic Overlays */}
@@ -136,36 +123,22 @@ export function Hero() {
             isAnime ? "bg-cyber-cyan" : "bg-emerald-500/30"
           )} 
         />
-        <motion.div 
-          animate={{ x: [0, -100, 0], y: [0, 50, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-          className={cn(
-            "absolute bottom-[10%] right-[15%] w-[45vw] h-[45vw] rounded-full blur-[130px]",
-            isAnime ? "bg-cyber-pink" : "bg-blue-500/20"
-          )} 
-        />
       </div>
 
       <div className="container max-w-7xl mx-auto px-6 relative z-10 text-center flex flex-col items-center">
         
-        {/* Minimalist 2D Mascot - Anime Only */}
+        {/* Mascot Parallax */}
         <AnimatePresence>
           {isAnime && (
             <motion.div 
               initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: mascotX.get() ? 1 : 1 }}
+              animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.5 }}
               style={{ x: mascotX, y: mascotY }}
               className="absolute -right-5 top-1/4 w-32 h-32 lg:w-48 lg:h-48 z-10 pointer-events-none hidden lg:block"
             >
               <svg viewBox="0 0 200 200" className="w-full h-full filter drop-shadow-[0_0_20px_rgba(0,255,255,0.4)]">
-                <motion.path
-                  d="M40 60 L160 60 L160 140 L40 140 Z"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="4"
-                  className="border-4"
-                />
+                <rect x="40" y="60" width="120" height="80" fill="none" stroke="white" strokeWidth="4" />
                 <motion.rect 
                   x="70" y="85" width="20" height="20" fill="#00ffff"
                   animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
@@ -176,11 +149,7 @@ export function Hero() {
                   animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
                   transition={{ duration: 4, repeat: Infinity, times: [0, 0.45, 0.5, 0.55, 1] }}
                 />
-                <path d="M40 60 L20 40 M160 60 L180 40" stroke="#ff00ff" strokeWidth="2" />
               </svg>
-              <div className="absolute -bottom-4 right-0 bg-cyber-cyan text-black text-[8px] font-black px-2 py-0.5 border border-black uppercase italic rotate-3">
-                System.Active
-              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -241,20 +210,13 @@ export function Hero() {
             <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
               <Button asChild size="lg" className={cn(
                 "relative h-16 lg:h-20 px-8 lg:px-12 text-lg lg:text-xl font-black uppercase group overflow-hidden rounded-none",
-                isAnime ? "bg-cyber-cyan text-black border-4 border-black shadow-manga" : "bg-emerald-600 text-white font-sans tracking-tight"
+                isAnime ? "bg-cyber-cyan text-black border-4 border-black shadow-manga" : "bg-emerald-600 text-white font-sans"
               )}>
                 <Link href="#start-project">
                   <span className="flex items-center relative z-10">
                     {isAnime ? "Level Up" : "Get Started"}
                     <ArrowRight className="ml-3 h-5 w-5 lg:h-6 lg:w-6 transition-transform group-hover:translate-x-2" />
                   </span>
-                  {isAnime && (
-                    <motion.div 
-                      initial={{ scale: 0, opacity: 0 }}
-                      whileHover={{ scale: 4, opacity: [0, 0.5, 0] }}
-                      className="absolute inset-0 bg-white rounded-full pointer-events-none"
-                    />
-                  )}
                 </Link>
               </Button>
             </motion.div>
@@ -266,7 +228,7 @@ export function Hero() {
                 "h-16 lg:h-20 px-8 lg:px-12 text-lg lg:text-xl font-black uppercase transition-all rounded-none",
                 isAnime 
                   ? "border-4 border-white text-white bg-black/50 hover:bg-white hover:text-black" 
-                  : "border-slate-700 text-slate-300 hover:bg-slate-800 font-sans tracking-tight"
+                  : "border-slate-700 text-slate-300 hover:bg-slate-800 font-sans"
               )}>
                 <Link href="#services">{isAnime ? "The Arsenal" : "View Services"}</Link>
               </Button>
@@ -274,26 +236,7 @@ export function Hero() {
           </Magnetic>
         </div>
 
-        {/* Scroll Indicator */}
-        <motion.div 
-          animate={{ y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 1.5 }}
-          className="absolute bottom-6 lg:bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1"
-        >
-          <div className={cn(
-            "w-5 h-8 lg:w-6 lg:h-10 border-2 rounded-full flex justify-center pt-1 lg:pt-2",
-            isAnime ? "border-white/30" : "border-emerald-500/20"
-          )}>
-            <motion.div 
-              animate={{ opacity: [1, 0] }}
-              transition={{ repeat: Infinity, duration: 1.5 }}
-              className={cn("w-1 h-1.5 lg:h-2 rounded-full", isAnime ? "bg-cyber-cyan" : "bg-emerald-500")}
-            />
-          </div>
-          <span className="text-[6px] lg:text-[8px] font-black uppercase text-white/40 tracking-[0.3em]">Scroll</span>
-        </motion.div>
-
-        {/* Cyber Marquee with Pixel Bot */}
+        {/* Cyber Marquee */}
         <div 
           className={cn(
             "relative w-screen lg:w-full overflow-visible py-6 lg:py-10 bg-black border-y-4 z-10 group transition-all",
@@ -302,50 +245,20 @@ export function Hero() {
           onMouseEnter={() => setIsMarqueeHovered(true)}
           onMouseLeave={() => setIsMarqueeHovered(false)}
         >
-          {/* Guardian NPC Balancing on the Edge - Anime Only */}
           {isAnime && <PixelBot isMarqueeHovered={isMarqueeHovered} />}
 
           <div className="flex whitespace-nowrap animate-marquee items-center backdrop-blur-sm bg-white/5">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
+            {[1, 2, 3].map((i) => (
               <div key={i} className="flex items-center gap-8 lg:gap-16 px-4 lg:px-8 py-2">
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="flex items-center gap-4 lg:gap-6"
-                >
+                <div className="flex items-center gap-4 lg:gap-6">
                   <span className={cn(
                     "text-xl lg:text-3xl font-black italic uppercase tracking-tighter font-industrial",
-                    isAnime ? "text-slate-100 cyber-text-glow" : "text-slate-400 not-italic font-sans tracking-widest text-lg"
+                    isAnime ? "text-slate-100 cyber-text-glow" : "text-slate-400 not-italic font-sans text-lg"
                   )}>
                     {isAnime ? "TRUSTED BY 20+ STARTUPS" : "PARTNERED WITH GLOBAL ENTERPRISES"}
                   </span>
                   <span className={cn("text-2xl lg:text-4xl animate-pulse", isAnime ? "text-cyber-cyan" : "text-emerald-500")}>✦</span>
-                </motion.div>
-                
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="flex items-center gap-4 lg:gap-6"
-                >
-                  <span className={cn(
-                    "text-xl lg:text-3xl font-black italic uppercase tracking-tighter font-industrial",
-                    isAnime ? "text-white" : "text-slate-300 not-italic font-sans tracking-widest text-lg"
-                  )}>
-                    {isAnime ? "99.9% UPTIME GUARANTEED" : "ISO 27001 SECURITY COMPLIANT"}
-                  </span>
-                  <span className={cn("text-2xl lg:text-4xl animate-pulse", isAnime ? "text-cyber-pink" : "text-blue-500")}>✦</span>
-                </motion.div>
-
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="flex items-center gap-4 lg:gap-6"
-                >
-                  <span className={cn(
-                    "text-xl lg:text-3xl font-black italic uppercase tracking-tighter font-industrial",
-                    isAnime ? "text-slate-100 pink-text-glow" : "text-slate-400 not-italic font-sans tracking-widest text-lg"
-                  )}>
-                    {isAnime ? "EMPATHY VISION ACTIVE" : "DATA-DRIVEN ROI ANALYSIS"}
-                  </span>
-                  <span className={cn("text-2xl lg:text-4xl animate-pulse", isAnime ? "text-white" : "text-emerald-500")}>✦</span>
-                </motion.div>
+                </div>
               </div>
             ))}
           </div>

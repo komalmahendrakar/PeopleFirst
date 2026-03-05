@@ -51,7 +51,7 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
-      <div className="flex items-center justify-center pt-80 px-6">
+      <div className="flex items-center justify-center pt-64 lg:pt-80 px-6">
         <Card className="w-full max-w-md bg-slate-900 border-primary/20">
           <CardHeader>
             <CardTitle className="text-2xl text-center">Admin Access</CardTitle>

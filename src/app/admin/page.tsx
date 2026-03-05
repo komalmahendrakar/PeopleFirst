@@ -46,7 +46,7 @@ export default function AdminDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto pt-80 px-6 space-y-8">
+        <div className="container mx-auto pt-64 lg:pt-80 px-6 space-y-8">
           <Skeleton className="h-12 w-64 mb-8 bg-slate-800 animate-pulse" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Skeleton className="h-32 rounded-xl bg-slate-800 animate-pulse" />
@@ -63,11 +63,11 @@ export default function AdminDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto pt-80 px-6 flex flex-col items-center justify-center text-center">
+        <div className="container mx-auto pt-64 lg:pt-80 px-6 flex flex-col items-center justify-center text-center">
           <ShieldAlert className="h-16 w-16 text-destructive mb-4" />
           <h1 className="text-3xl font-bold mb-2">Access Denied</h1>
           <p className="text-muted-foreground max-w-md">
-            You do not have administrative privileges to view this page. If you believe this is an error, contact the system administrator.
+            You do not have administrative privileges to view this page.
           </p>
         </div>
       </div>
@@ -77,7 +77,7 @@ export default function AdminDashboard() {
   return (
     <main className="min-h-screen bg-background pb-20">
       <Navbar />
-      <div className="container mx-auto pt-80 px-6">
+      <div className="container mx-auto pt-64 lg:pt-80 px-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
             <h1 className="text-4xl font-bold flex items-center gap-3">
@@ -156,20 +156,6 @@ export default function AdminDashboard() {
                                     <p className="font-bold text-accent text-sm uppercase tracking-widest">Project Brief</p>
                                     <p className="text-sm mt-2 leading-relaxed">{inquiry.projectBrief}</p>
                                   </div>
-                                  {inquiry.aiOptimizedSummary && (
-                                    <div className="bg-primary/10 p-3 rounded-lg border border-primary/20">
-                                      <p className="font-bold text-primary text-[10px] uppercase tracking-widest flex items-center gap-1.5 mb-1">
-                                        <Bot className="h-3 w-3" /> User Confirmed AI Summary
-                                      </p>
-                                      <p className="text-xs whitespace-pre-wrap leading-relaxed">{inquiry.aiOptimizedSummary}</p>
-                                    </div>
-                                  )}
-                                  {inquiry.preferredLaunchDate && inquiry.preferredLaunchDate !== "Not specified" && (
-                                    <div className="flex items-center gap-2 text-primary font-medium">
-                                      <Calendar className="h-4 w-4" />
-                                      <span className="text-xs">Launch: {inquiry.preferredLaunchDate}</span>
-                                    </div>
-                                  )}
                                 </div>
                               </TooltipContent>
                             </Tooltip>
@@ -184,11 +170,10 @@ export default function AdminDashboard() {
               <div className="p-20 text-center">
                 <Info className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-xl font-medium">No inquiries yet</p>
-                <p className="text-muted-foreground">Check back later for new leads.</p>
               </div>
             )}
           </CardContent>
-        </Card>
+ Card>
       </div>
     </main>
   );
