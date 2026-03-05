@@ -11,9 +11,13 @@ import { submitInquiry } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, CheckCircle2, Bot } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useFirestore } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 export function ProjectForm() {
   const { toast } = useToast();
+  const db = useFirestore();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [aiResult, setAiResult] = useState<any>(null);
@@ -23,10 +27,27 @@ export function ProjectForm() {
     setLoading(true);
     const formData = new FormData(event.currentTarget);
     
+    // First, get AI Analysis
     const res = await submitInquiry(formData);
-    setLoading(false);
 
     if (res.success) {
+      const inquiryId = crypto.randomUUID();
+      const inquiryData = {
+        id: inquiryId,
+        inquirerName: formData.get("name") as string,
+        companyName: formData.get("company") as string,
+        budget: formData.get("budget") as string,
+        projectBrief: formData.get("message") as string,
+        submittedAt: new Date().toISOString(),
+        status: "New",
+        aiSummary: res.analysis?.summary || "",
+        aiCategory: res.analysis?.category || "Other"
+      };
+
+      // Save to Firestore leads collection
+      const docRef = doc(db, "projectInquiries", inquiryId);
+      setDocumentNonBlocking(docRef, inquiryData, { merge: true });
+
       setSubmitted(true);
       setAiResult(res.analysis);
       toast({
@@ -40,11 +61,12 @@ export function ProjectForm() {
         description: "There was a problem submitting your inquiry.",
       });
     }
+    setLoading(false);
   }
 
   if (submitted && aiResult) {
     return (
-      <div className="bg-slate-900 border border-accent/20 p-8 rounded-2xl max-w-xl mx-auto text-center space-y-6">
+      <div className="bg-slate-900 border border-accent/20 p-8 rounded-2xl max-w-xl mx-auto text-center space-y-6 my-24">
         <CheckCircle2 className="h-16 w-16 text-accent mx-auto" />
         <h3 className="text-3xl font-bold">Thank You!</h3>
         <p className="text-muted-foreground">
@@ -86,32 +108,32 @@ export function ProjectForm() {
                 <Input id="name" name="name" placeholder="John Doe" required className="bg-slate-900/50" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input id="email" name="email" type="email" placeholder="john@example.com" required className="bg-slate-900/50" />
+                <Label htmlFor="company">Company</Label>
+                <Input id="company" name="company" placeholder="Acme Corp" required className="bg-slate-900/50" />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="projectType">Project Type</Label>
-              <Select name="projectType">
+              <Label htmlFor="budget">Budget Range</Label>
+              <Select name="budget" required>
                 <SelectTrigger className="bg-slate-900/50">
-                  <SelectValue placeholder="Select service" />
+                  <SelectValue placeholder="Select budget" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="web">Web Development</SelectItem>
-                  <SelectItem value="ai">AI Integration</SelectItem>
-                  <SelectItem value="ux">UX Audit</SelectItem>
-                  <SelectItem value="other">Other Inquiry</SelectItem>
+                  <SelectItem value="$5k-$10k">$5k - $10k</SelectItem>
+                  <SelectItem value="$10k-$25k">$10k - $25k</SelectItem>
+                  <SelectItem value="$25k-$50k">$25k - $50k</SelectItem>
+                  <SelectItem value="$50k+">$50k+</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="message">How can we help?</Label>
+              <Label htmlFor="message">Project Brief</Label>
               <Textarea
                 id="message"
                 name="message"
-                placeholder="Briefly describe your goals, budget, and timeline..."
+                placeholder="Tell us about your goals, key features, and desired timeline..."
                 required
                 className="min-h-[150px] bg-slate-900/50"
               />
@@ -125,10 +147,10 @@ export function ProjectForm() {
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Routing Inquiries...
+                  Processing...
                 </>
               ) : (
-                "Launch Project Inquiry"
+                "Submit Inquiry"
               )}
             </Button>
           </form>
