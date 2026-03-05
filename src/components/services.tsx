@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import { Code, Brain, Fingerprint, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
@@ -10,19 +10,22 @@ const services = [
     title: "Web Development",
     description: "Bespoke web applications built with performance and accessibility at the core. We use modern stacks to deliver seamless experiences.",
     icon: <Code className="h-10 w-10 text-accent" />,
-    features: ["Next.js & React", "E-commerce", "Custom CMS"]
+    features: ["Next.js & React", "E-commerce", "Custom CMS"],
+    floatDuration: 3
   },
   {
     title: "AI Integration",
     description: "Augment your business logic with intelligent automation. From LLM implementations to predictive analytics that feel human.",
     icon: <Brain className="h-10 w-10 text-primary" />,
-    features: ["Generative AI", "Data Analysis", "Automated Workflows"]
+    features: ["Generative AI", "Data Analysis", "Automated Workflows"],
+    floatDuration: 4
   },
   {
     title: "UX Audit",
     description: "Scientific evaluation of your user journey. We identify friction points and optimize for empathy and conversion.",
     icon: <Fingerprint className="h-10 w-10 text-accent" />,
-    features: ["User Testing", "Heuristic Analysis", "Accessibility Reviews"]
+    features: ["User Testing", "Heuristic Analysis", "Accessibility Reviews"],
+    floatDuration: 3.5
   }
 ];
 
@@ -68,12 +71,16 @@ function TiltCard({ service, index }: { service: typeof services[0], index: numb
       }}
       className="h-full"
     >
-      <Card className="h-full bg-slate-900/80 border-primary/20 hover:border-accent/50 transition-colors duration-300 group overflow-hidden relative">
+      <Card className="h-full bg-slate-900/40 backdrop-blur-md border-white/10 hover:border-accent/50 transition-colors duration-500 group overflow-hidden relative shadow-xl">
         <div style={{ transform: "translateZ(50px)" }} className="relative z-10">
           <CardHeader>
-            <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300">
+            <motion.div 
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: service.floatDuration, repeat: Infinity, ease: "easeInOut" }}
+              className="mb-4 transform group-hover:scale-110 transition-transform duration-300"
+            >
               {service.icon}
-            </div>
+            </motion.div>
             <CardTitle className="text-2xl mb-2">{service.title}</CardTitle>
             <CardDescription className="text-base text-muted-foreground leading-relaxed">
               {service.description}
@@ -90,6 +97,8 @@ function TiltCard({ service, index }: { service: typeof services[0], index: numb
             </ul>
           </CardContent>
         </div>
+        {/* Subtle glass highlight */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
       </Card>
     </motion.div>
   );
@@ -97,8 +106,12 @@ function TiltCard({ service, index }: { service: typeof services[0], index: numb
 
 export function Services() {
   return (
-    <section id="services" className="py-24 bg-slate-900/50">
-      <div className="container mx-auto px-6">
+    <section id="services" className="py-24 bg-slate-900/50 relative overflow-hidden">
+      {/* Background blobs for dynamism */}
+      <div className="absolute top-1/4 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="container mx-auto px-6 relative z-10">
         <motion.div 
           initial={{ opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}

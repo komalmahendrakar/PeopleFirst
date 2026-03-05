@@ -73,7 +73,7 @@ export function ProjectForm() {
     <motion.div 
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="bg-slate-900 border border-accent/20 p-8 rounded-3xl max-w-2xl mx-auto shadow-2xl relative overflow-hidden"
+      className="bg-slate-900/60 backdrop-blur-xl border border-white/10 p-8 rounded-3xl max-w-2xl mx-auto shadow-2xl relative overflow-hidden"
     >
       <div className="absolute top-0 right-0 p-4 opacity-10">
         <Sparkles className="h-32 w-32 text-accent" />
@@ -102,7 +102,7 @@ export function ProjectForm() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <Alert className="bg-primary/10 border-primary/30 text-left p-6">
+              <Alert className="bg-primary/10 border-primary/30 text-left p-6 backdrop-blur-sm">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="bg-primary/20 p-2 rounded-full">
                     <Bot className="h-6 w-6 text-primary" />
@@ -158,6 +158,10 @@ export function ProjectForm() {
 
   return (
     <section id="start-project" className="py-24 bg-background relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
+
       <div className="container mx-auto px-6 relative z-10">
         <AnimatePresence mode="wait">
           {submitted ? (
@@ -186,81 +190,85 @@ export function ProjectForm() {
                   <LoadingSkeleton />
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-8 bg-slate-900/40 p-10 rounded-[2rem] border border-primary/10 shadow-xl">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                      <Label htmlFor="name" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Full Name</Label>
-                      <Input id="name" name="name" placeholder="John Doe" required className="h-14 bg-slate-900/50 border-primary/20 focus:border-accent text-lg rounded-xl" />
+                <form onSubmit={handleSubmit} className="space-y-8 bg-slate-900/30 backdrop-blur-xl p-10 rounded-[2.5rem] border border-white/10 shadow-2xl relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
+                  
+                  <div className="relative z-10 space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-3">
+                        <Label htmlFor="name" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Full Name</Label>
+                        <Input id="name" name="name" placeholder="John Doe" required className="h-14 bg-slate-900/50 border-white/10 focus:border-accent text-lg rounded-xl backdrop-blur-sm" />
+                      </div>
+                      <div className="space-y-3">
+                        <Label htmlFor="company" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Company</Label>
+                        <Input id="company" name="company" placeholder="Acme Corp" required className="h-14 bg-slate-900/50 border-white/10 focus:border-accent text-lg rounded-xl backdrop-blur-sm" />
+                      </div>
                     </div>
-                    <div className="space-y-3">
-                      <Label htmlFor="company" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Company</Label>
-                      <Input id="company" name="company" placeholder="Acme Corp" required className="h-14 bg-slate-900/50 border-primary/20 focus:border-accent text-lg rounded-xl" />
-                    </div>
-                  </div>
 
-                  <div className="space-y-6 pt-2">
-                    <div className="flex justify-between items-end">
-                      <Label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Estimated Budget</Label>
-                      <span className="text-2xl font-bold text-accent">${budget[0]}k - {budget[0] >= 50 ? '50k+' : `$${budget[0] + 10}k`}</span>
+                    <div className="space-y-6 pt-2">
+                      <div className="flex justify-between items-end">
+                        <Label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Estimated Budget</Label>
+                        <span className="text-2xl font-bold text-accent">${budget[0]}k - {budget[0] >= 50 ? '50k+' : `$${budget[0] + 10}k`}</span>
+                      </div>
+                      <Slider
+                        defaultValue={[10]}
+                        max={50}
+                        step={5}
+                        onValueChange={setBudget}
+                        className="py-6 cursor-pointer"
+                      />
+                      <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-bold px-1">
+                        <span>$5k</span>
+                        <span>$25k</span>
+                        <span>$50k+</span>
+                      </div>
                     </div>
-                    <Slider
-                      defaultValue={[10]}
-                      max={50}
-                      step={5}
-                      onValueChange={setBudget}
-                      className="py-6 cursor-pointer"
-                    />
-                    <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-bold px-1">
-                      <span>$5k</span>
-                      <span>$25k</span>
-                      <span>$50k+</span>
-                    </div>
-                  </div>
 
-                  <AnimatePresence>
-                    {budget[0] >= 20 && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                        animate={{ opacity: 1, height: "auto", marginTop: 24 }}
-                        exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                        className="space-y-3 overflow-hidden"
+                    <AnimatePresence>
+                      {budget[0] >= 20 && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                          animate={{ opacity: 1, height: "auto", marginTop: 24 }}
+                          exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                          className="space-y-3 overflow-hidden"
+                        >
+                          <Label htmlFor="launchDate" className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                            <CalendarIcon className="h-4 w-4 text-accent" />
+                            Preferred Launch Date
+                          </Label>
+                          <Input 
+                            id="launchDate" 
+                            name="launchDate" 
+                            type="date" 
+                            className="h-14 bg-slate-900/50 border-accent/30 focus:border-accent text-lg rounded-xl backdrop-blur-sm" 
+                          />
+                          <p className="text-xs text-muted-foreground italic">As a high-priority partner, we'll aim to match your ideal timeline.</p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <div className="space-y-3">
+                      <Label htmlFor="message" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Project Brief</Label>
+                      <Textarea
+                        id="message"
+                        name="message"
+                        placeholder="Tell us about your goals, key features, and desired timeline..."
+                        required
+                        className="min-h-[180px] bg-slate-900/50 border-white/10 focus:border-accent text-lg rounded-xl py-4 backdrop-blur-sm"
+                      />
+                    </div>
+
+                    <Magnetic strength={0.2}>
+                      <Button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full h-16 text-xl bg-accent text-accent-foreground hover:bg-accent/90 rounded-full font-black shadow-lg shadow-accent/20 transition-all group"
                       >
-                        <Label htmlFor="launchDate" className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                          <CalendarIcon className="h-4 w-4 text-accent" />
-                          Preferred Launch Date
-                        </Label>
-                        <Input 
-                          id="launchDate" 
-                          name="launchDate" 
-                          type="date" 
-                          className="h-14 bg-slate-900/50 border-accent/30 focus:border-accent text-lg rounded-xl" 
-                        />
-                        <p className="text-xs text-muted-foreground italic">As a high-priority partner, we'll aim to match your ideal timeline.</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  <div className="space-y-3">
-                    <Label htmlFor="message" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Project Brief</Label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      placeholder="Tell us about your goals, key features, and desired timeline..."
-                      required
-                      className="min-h-[180px] bg-slate-900/50 border-primary/20 focus:border-accent text-lg rounded-xl py-4"
-                    />
+                        Submit Inquiry
+                        <Send className="ml-3 h-5 w-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                      </Button>
+                    </Magnetic>
                   </div>
-
-                  <Magnetic strength={0.2}>
-                    <Button
-                      type="submit"
-                      disabled={loading}
-                      className="w-full h-16 text-xl bg-accent text-accent-foreground hover:bg-accent/90 rounded-full font-black shadow-lg shadow-accent/20 transition-all group"
-                    >
-                      Submit Inquiry
-                      <Send className="ml-3 h-5 w-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                    </Button>
-                  </Magnetic>
                 </form>
               )}
             </motion.div>

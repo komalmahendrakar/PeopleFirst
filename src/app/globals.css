@@ -32,7 +32,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background text-foreground font-body overflow-x-hidden;
   }
 }
 
@@ -52,7 +52,17 @@
   overflow: hidden;
 }
 
-.animate-reveal span {
-  display: inline-block;
-  animation: reveal 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Glassmorphism utility */
+.glass {
+  @apply bg-background/30 backdrop-blur-md border border-white/10;
+}
+
+/* Custom selection color */
+::selection {
+  @apply bg-accent/30 text-accent;
 }
