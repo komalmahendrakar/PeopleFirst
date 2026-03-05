@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -16,7 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldAlert, Users, Info } from "lucide-react";
+import { ShieldAlert, Users, Info, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import {
   Tooltip,
@@ -29,7 +28,6 @@ export default function AdminDashboard() {
   const { user, isUserLoading } = useUser();
   const db = useFirestore();
 
-  // Check if user is in roles_admin collection
   const adminRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, "roles_admin", user.uid);
@@ -37,7 +35,6 @@ export default function AdminDashboard() {
 
   const { data: adminRole, isLoading: isAdminLoading } = useDoc(adminRef);
 
-  // Fetch inquiries
   const inquiriesQuery = useMemoFirebase(() => {
     if (!db || !adminRole) return null;
     return query(collection(db, "projectInquiries"), orderBy("submittedAt", "desc"));
@@ -49,9 +46,14 @@ export default function AdminDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto pt-32 px-6">
-          <Skeleton className="h-12 w-64 mb-8" />
-          <Skeleton className="h-64 w-full" />
+        <div className="container mx-auto pt-32 px-6 space-y-8">
+          <Skeleton className="h-12 w-64 mb-8 bg-slate-800 animate-pulse" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Skeleton className="h-32 rounded-xl bg-slate-800 animate-pulse" />
+            <Skeleton className="h-32 rounded-xl bg-slate-800 animate-pulse" />
+            <Skeleton className="h-32 rounded-xl bg-slate-800 animate-pulse" />
+          </div>
+          <Skeleton className="h-[400px] w-full rounded-xl bg-slate-800 animate-pulse" />
         </div>
       </div>
     );
@@ -91,15 +93,20 @@ export default function AdminDashboard() {
           </Badge>
         </div>
 
-        <Card className="bg-slate-900 border-primary/20 overflow-hidden">
+        <Card className="bg-slate-900 border-primary/20 overflow-hidden shadow-2xl">
           <CardHeader className="bg-slate-950/50 border-b border-primary/10">
-            <CardTitle>Incoming Leads</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              Incoming Leads
+              <Badge variant="secondary" className="bg-accent/20 text-accent border-none ml-2">
+                {inquiries?.length || 0} Total
+              </Badge>
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             {isInquiriesLoading ? (
               <div className="p-8 space-y-4">
-                {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Skeleton key={i} className="h-14 w-full bg-slate-800 animate-pulse" />
                 ))}
               </div>
             ) : inquiries && inquiries.length > 0 ? (
@@ -110,12 +117,12 @@ export default function AdminDashboard() {
                     <TableHead>Inquirer</TableHead>
                     <TableHead>Budget</TableHead>
                     <TableHead>AI Category</TableHead>
-                    <TableHead>AI Summary</TableHead>
+                    <TableHead>Details</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {inquiries.map((inquiry) => (
-                    <TableRow key={inquiry.id} className="border-primary/5 hover:bg-slate-800/30">
+                    <TableRow key={inquiry.id} className="border-primary/5 hover:bg-slate-800/30 transition-colors">
                       <TableCell className="text-muted-foreground font-mono text-xs">
                         {inquiry.submittedAt ? format(new Date(inquiry.submittedAt), "MMM d, HH:mm") : "N/A"}
                       </TableCell>
@@ -134,19 +141,31 @@ export default function AdminDashboard() {
                         </Badge>
                       </TableCell>
                       <TableCell className="max-w-md">
-                        <div className="flex items-start gap-2">
-                          <p className="text-sm line-clamp-2 text-muted-foreground">
-                            {inquiry.aiSummary}
-                          </p>
+                        <div className="flex items-center gap-3">
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger>
-                                <Info className="h-4 w-4 text-muted-foreground hover:text-accent transition-colors shrink-0 mt-0.5" />
+                                <div className="flex items-center gap-1.5 text-muted-foreground hover:text-accent transition-colors">
+                                  <Info className="h-4 w-4" />
+                                  <span className="text-xs truncate max-w-[150px]">{inquiry.aiSummary}</span>
+                                </div>
                               </TooltipTrigger>
-                              <TooltipContent className="max-w-sm bg-slate-950 border-primary/30 p-4">
-                                <div className="space-y-2">
-                                  <p className="font-bold text-accent">Project Brief:</p>
-                                  <p className="text-sm">{inquiry.projectBrief}</p>
+                              <TooltipContent className="max-w-md bg-slate-950 border-primary/30 p-6 rounded-xl shadow-2xl">
+                                <div className="space-y-4">
+                                  <div className="border-b border-primary/10 pb-2">
+                                    <p className="font-bold text-accent text-sm uppercase tracking-widest">Project Brief</p>
+                                    <p className="text-sm mt-2 leading-relaxed">{inquiry.projectBrief}</p>
+                                  </div>
+                                  {inquiry.preferredLaunchDate && inquiry.preferredLaunchDate !== "Not specified" && (
+                                    <div className="flex items-center gap-2 text-primary font-medium">
+                                      <Calendar className="h-4 w-4" />
+                                      <span className="text-xs">Launch: {format(new Date(inquiry.preferredLaunchDate), "MMMM d, yyyy")}</span>
+                                    </div>
+                                  )}
+                                  <div className="pt-2">
+                                    <p className="font-bold text-primary text-xs uppercase tracking-widest">AI Summary</p>
+                                    <p className="text-xs italic mt-1 text-muted-foreground">{inquiry.aiSummary}</p>
+                                  </div>
                                 </div>
                               </TooltipContent>
                             </Tooltip>

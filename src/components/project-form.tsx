@@ -8,13 +8,14 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { submitInquiry } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, CheckCircle2, Bot, Sparkles, Send } from "lucide-react";
+import { Loader2, CheckCircle2, Bot, Sparkles, Send, Calendar as CalendarIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { motion, AnimatePresence } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Magnetic } from "@/components/magnetic";
 
 export function ProjectForm() {
   const { toast } = useToast();
@@ -45,7 +46,8 @@ export function ProjectForm() {
         submittedAt: new Date().toISOString(),
         status: "New",
         aiSummary: res.analysis?.summary || "",
-        aiCategory: res.analysis?.category || "Other"
+        aiCategory: res.analysis?.category || "Other",
+        preferredLaunchDate: formData.get("launchDate") as string || "Not specified"
       };
 
       const docRef = doc(db, "projectInquiries", inquiryId);
@@ -215,6 +217,29 @@ export function ProjectForm() {
                     </div>
                   </div>
 
+                  <AnimatePresence>
+                    {budget[0] >= 20 && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                        animate={{ opacity: 1, height: "auto", marginTop: 24 }}
+                        exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                        className="space-y-3 overflow-hidden"
+                      >
+                        <Label htmlFor="launchDate" className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                          <CalendarIcon className="h-4 w-4 text-accent" />
+                          Preferred Launch Date
+                        </Label>
+                        <Input 
+                          id="launchDate" 
+                          name="launchDate" 
+                          type="date" 
+                          className="h-14 bg-slate-900/50 border-accent/30 focus:border-accent text-lg rounded-xl" 
+                        />
+                        <p className="text-xs text-muted-foreground italic">As a high-priority partner, we'll aim to match your ideal timeline.</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
                   <div className="space-y-3">
                     <Label htmlFor="message" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Project Brief</Label>
                     <Textarea
@@ -226,14 +251,16 @@ export function ProjectForm() {
                     />
                   </div>
 
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full h-16 text-xl bg-accent text-accent-foreground hover:bg-accent/90 rounded-full font-black shadow-lg shadow-accent/20 transition-all hover:scale-[1.02] active:scale-[0.98] group"
-                  >
-                    Submit Inquiry
-                    <Send className="ml-3 h-5 w-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                  </Button>
+                  <Magnetic strength={0.2}>
+                    <Button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full h-16 text-xl bg-accent text-accent-foreground hover:bg-accent/90 rounded-full font-black shadow-lg shadow-accent/20 transition-all group"
+                    >
+                      Submit Inquiry
+                      <Send className="ml-3 h-5 w-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    </Button>
+                  </Magnetic>
                 </form>
               )}
             </motion.div>

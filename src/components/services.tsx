@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { Code, Brain, Fingerprint, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 const services = [
   {
@@ -26,27 +26,74 @@ const services = [
   }
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2
-    }
-  }
-};
+function TiltCard({ service, index }: { service: typeof services[0], index: number }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut"
-    }
-  }
-};
+  const mouseXSpring = useSpring(x);
+  const mouseYSpring = useSpring(y);
+
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["10deg", "-10deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-10deg", "10deg"]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const xPct = mouseX / width - 0.5;
+    const yPct = mouseY / height - 0.5;
+    x.set(xPct);
+    y.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.1 }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        rotateX,
+        rotateY,
+        transformStyle: "preserve-3d",
+      }}
+      className="h-full"
+    >
+      <Card className="h-full bg-slate-900/80 border-primary/20 hover:border-accent/50 transition-colors duration-300 group overflow-hidden relative">
+        <div style={{ transform: "translateZ(50px)" }} className="relative z-10">
+          <CardHeader>
+            <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300">
+              {service.icon}
+            </div>
+            <CardTitle className="text-2xl mb-2">{service.title}</CardTitle>
+            <CardDescription className="text-base text-muted-foreground leading-relaxed">
+              {service.description}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2">
+              {service.features.map((feature, fIndex) => (
+                <li key={fIndex} className="flex items-center gap-2 text-sm text-primary">
+                  <Sparkles className="h-3 w-3" />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </div>
+      </Card>
+    </motion.div>
+  );
+}
 
 export function Services() {
   return (
@@ -67,39 +114,11 @@ export function Services() {
           </p>
         </motion.div>
 
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-8"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {services.map((service, index) => (
-            <motion.div key={index} variants={itemVariants}>
-              <Card className="h-full bg-slate-900/80 border-primary/20 hover:border-accent/50 transition-all duration-300 group overflow-hidden">
-                <CardHeader>
-                  <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300">
-                    {service.icon}
-                  </div>
-                  <CardTitle className="text-2xl mb-2">{service.title}</CardTitle>
-                  <CardDescription className="text-base text-muted-foreground leading-relaxed">
-                    {service.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2">
-                    {service.features.map((feature, fIndex) => (
-                      <li key={fIndex} className="flex items-center gap-2 text-sm text-primary">
-                        <Sparkles className="h-3 w-3" />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            </motion.div>
+            <TiltCard key={index} service={service} index={index} />
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -1,14 +1,15 @@
-
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import { Services } from "@/components/services";
 import { ProjectForm } from "@/components/project-form";
 import { Toaster } from "@/components/ui/toaster";
+import { ScrollProgress } from "@/components/scroll-progress";
 import { Github, Twitter, Linkedin } from "lucide-react";
 
 export default function Home() {
   return (
     <main className="flex flex-col min-h-screen">
+      <ScrollProgress />
       <Navbar />
       <Hero />
       <Services />
