@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * FIRESTORE SECURITY RULES DOCUMENTATION
+     *
+     * Core Philosophy: 
+     * This ruleset implements a "Public Submission / Admin Management" model. It allows 
+     * unauthenticated users to submit project inquiries while strictly restricting 
+     * data access (reading and listing) to verified administrators.
+     *
+     * Data Structure:
+     * - /projectInquiries/{inquiryId}: Root collection for client submissions.
+     * - /roles_admin/{userId}: A Role-Based Access Control (RBAC) collection where 
+     *   the existence of a document signifies administrative privileges.
+     *
+     * Key Security Decisions:
+     * 1. DBAC (Database Access Control): Admin status is determined by a lookup in the 
+     *    dedicated `/roles_admin` collection rather than custom claims or fields within 
+     *    the user document.
+     * 2. Public Write Access: To facilitate a low-friction "Contact Us" experience, 
+     *    the `create` operation for inquiries is open to anyone.
+     * 3. Administrative Lockdown: All `list` and `get` operations on inquiries are 
+     *    protected by an `isAdmin()` check to prevent data leaks.
+     * 4. Relational Integrity: On inquiry creation, the rules enforce that the internal 
+     *    `id` field matches the Firestore document ID.
+     */
+
+    // --- Helper Functions ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user has an entry in the roles_admin collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /** @description Combines admin check with a verify-existence check for updates/deletes. */
+    function isExistingAdmin() {
+      return isAdmin() && resource != null;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for project inquiries submitted by potential clients.
+     * @path /projectInquiries/{inquiryId}
+     * @allow (create) Anyone, including unauthenticated users, can submit a new inquiry.
+     * @deny (list) Denied for any user who does not have a document in /roles_admin.
+     * @principle Public creation with admin-only read/write access.
+     */
+    match /projectInquiries/{inquiryId} {
+      allow get, list: if isAdmin();
+      
+      allow create: if request.resource.data.id == inquiryId;
+      
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Rules for the admin roles collection. Existence of a UID here grants global admin rights.
+     * @path /roles_admin/{userId}
+     * @allow (get) Any signed-in user can check their own admin status (standard for lookup performance).
+     * @deny (create, update, delete) Denied for all client-side requests to ensure role integrity.
+     * @principle Database Access Control (DBAC) via document existence.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      
+      // CRITICAL: Administrative roles should only be managed via the Firebase Console 
+      // or a trusted backend environment/Cloud Function in this prototype phase.
+      allow create, update, delete: if false; 
+    }
+
+  }
+}
