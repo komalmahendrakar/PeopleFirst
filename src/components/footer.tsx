@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -19,21 +18,30 @@ export function Footer() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // High-Intensity Vibration & Glow Variants
   const socialIconVariants = {
+    initial: { scale: 1, x: 0, y: 0, filter: "drop-shadow(0 0 0px rgba(255,255,255,0))" },
     hover: (color: string) => ({
-      scale: 1.25,
+      scale: 1.3,
       color: color,
-      rotate: isAnime ? [0, -5, 5, -5, 0] : 0,
+      // High-Frequency Vibration Physics
+      x: isAnime ? [-2, 2, -1, 1, -2, 0] : 0,
+      y: isAnime ? [-1, 2, -2, 1, -1, 0] : 0,
+      // Supernova Glow & Chromatic Aberration Simulation
       filter: isAnime ? [
-        `drop-shadow(0 0 5px ${color})`,
-        `drop-shadow(0 0 15px ${color})`,
-        `drop-shadow(0 0 5px ${color})`,
-      ] : "none",
+        `drop-shadow(0 0 10px ${color}) drop-shadow(2px 0 2px rgba(255,0,0,0.5))`,
+        `drop-shadow(0 0 40px ${color}) drop-shadow(-2px 0 2px rgba(0,255,255,0.5))`,
+        `drop-shadow(0 0 10px ${color}) drop-shadow(0 0 0px rgba(0,0,0,0))`,
+      ] : `drop-shadow(0 0 15px ${color})`,
       transition: {
-        duration: 0.3,
-        repeat: isAnime ? Infinity : 0,
+        x: { repeat: Infinity, duration: 0.1, ease: "linear" },
+        y: { repeat: Infinity, duration: 0.07, ease: "linear" },
+        filter: { repeat: Infinity, duration: 0.2 },
+        scale: { type: "spring", stiffness: 500, damping: 15 },
+        color: { duration: 0.2 }
       },
     }),
+    tap: { scale: 0.9, transition: { type: "spring", stiffness: 600, damping: 20 } }
   };
 
   return (
@@ -75,19 +83,21 @@ export function Footer() {
             </p>
           </div>
           
-          {/* Magnetic Socials */}
+          {/* Magnetic Socials with Insane Vibration */}
           <nav className="flex gap-10 lg:gap-14" aria-label="Social links">
             {[
-              { icon: <Twitter className="h-10 w-10 lg:h-12 lg:w-12" />, label: "Twitter", color: "#00ffff" },
-              { icon: <Linkedin className="h-10 w-10 lg:h-12 lg:w-12" />, label: "LinkedIn", color: "#0077B5" },
-              { icon: <Github className="h-10 w-10 lg:h-12 lg:w-12" />, label: "GitHub", color: "#ffffff" },
+              { icon: <Twitter className="h-14 w-14 lg:h-16 lg:w-16" />, label: "Twitter", color: "#00ffff" },
+              { icon: <Linkedin className="h-14 w-14 lg:h-16 lg:w-16" />, label: "LinkedIn", color: "#0077B5" },
+              { icon: <Github className="h-14 w-14 lg:h-16 lg:w-16" />, label: "GitHub", color: "#ffffff" },
             ].map((social, idx) => (
               <Magnetic key={idx} strength={0.4} radius={100}>
                 <motion.a
                   href="#"
                   custom={social.color}
                   variants={socialIconVariants}
+                  initial="initial"
                   whileHover="hover"
+                  whileTap="tap"
                   className={cn(
                     "transition-colors",
                     isAnime ? "text-white" : "text-slate-500 hover:text-emerald-500"
