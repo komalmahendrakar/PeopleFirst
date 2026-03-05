@@ -104,6 +104,14 @@ export function Hero() {
   const mascotX = useTransform(mouseX, [0, 1920], [15, -15]);
   const mascotY = useTransform(mouseY, [0, 1080], [10, -10]);
 
+  const marqueeUVPs = [
+    { text: "[ 01 ] TRUSTED BY 20+ GLOBAL STARTUPS", emoji: "✦" },
+    { text: "[ 02 ] 99.9% SYSTEM UPTIME GUARANTEED", emoji: "⚡" },
+    { text: "[ 03 ] HUMAN-CENTRIC AI INTEGRATION", emoji: "🤖" },
+    { text: "[ 04 ] 50+ KINETIC INTERFACES DEPLOYED", emoji: "🌊" },
+    { text: "[ 05 ] 24/7 ELITE DEVELOPER SUPPORT", emoji: "🛡️" },
+  ];
+
   return (
     <section className={cn(
       "relative min-h-screen flex flex-col items-center justify-center pt-32 lg:pt-48 overflow-hidden",
@@ -241,38 +249,39 @@ export function Hero() {
         >
           {isAnime && <PixelBot isMarqueeHovered={isMarqueeHovered} />}
 
-          <div className="flex whitespace-nowrap animate-marquee items-center backdrop-blur-sm bg-white/5">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="flex items-center gap-8 lg:gap-16 px-4 lg:px-8 py-2">
-                <div className="flex items-center gap-4 lg:gap-6">
-                  <span className={cn(
-                    "text-xl lg:text-3xl font-black italic uppercase tracking-tighter",
-                    isAnime ? "text-slate-100 cyber-text-glow" : "text-slate-400 not-italic font-sans text-lg"
-                  )}>
-                    {isAnime ? "TRUSTED BY 20+ STARTUPS" : "PARTNERED WITH GLOBAL ENTERPRISES"}
-                  </span>
-                  <span className={cn("text-2xl lg:text-4xl animate-pulse", isAnime ? "text-cyber-cyan" : "text-emerald-500")}>✦</span>
+          <div className="overflow-hidden flex backdrop-blur-sm bg-white/5">
+            <motion.div 
+              className="flex whitespace-nowrap items-center py-2"
+              animate={{ x: ["0%", "-50%"] }}
+              transition={{ 
+                duration: isMarqueeHovered ? 40 : 20, 
+                repeat: Infinity, 
+                ease: "linear" 
+              }}
+            >
+              {[...marqueeUVPs, ...marqueeUVPs].map((item, i) => (
+                <div key={i} className="flex items-center gap-8 lg:gap-16 px-4 lg:px-8">
+                  <div className="flex items-center gap-6 lg:gap-8">
+                    <span className={cn(
+                      "text-xl lg:text-3xl font-black italic uppercase tracking-tighter",
+                      isAnime ? "text-slate-100 drop-shadow-[0_0_12px_rgba(0,255,255,0.8)]" : "text-slate-400 not-italic font-sans text-lg"
+                    )}
+                    style={{
+                      textShadow: isAnime ? '0 0 15px rgba(0, 255, 255, 0.9), 0 0 30px rgba(0, 255, 255, 0.4)' : 'none'
+                    }}>
+                      {item.text} {item.emoji}
+                    </span>
+                    <span className={cn(
+                      "text-2xl lg:text-4xl animate-pulse shrink-0", 
+                      isAnime ? "text-cyber-cyan" : "text-emerald-500"
+                    )}>✦</span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </motion.div>
           </div>
         </div>
       </div>
-
-      <style jsx global>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-marquee {
-          display: flex;
-          width: fit-content;
-          animation: marquee 30s linear infinite;
-        }
-        .group:hover .animate-marquee {
-          animation-play-state: paused;
-        }
-      `}</style>
     </section>
   );
 }
