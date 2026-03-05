@@ -4,26 +4,22 @@ import { Services } from "@/components/services";
 import { ProjectForm } from "@/components/project-form";
 import { Toaster } from "@/components/ui/toaster";
 import { ScrollProgress } from "@/components/scroll-progress";
-import { Particles } from "@/components/particles";
-import { RevealText } from "@/components/reveal-text";
 import { Github, Twitter, Linkedin } from "lucide-react";
 
 export default function Home() {
   return (
     <main className="flex flex-col min-h-screen">
       <ScrollProgress />
-      <Particles />
       <Navbar />
       <Hero />
       <Services />
       
-      {/* Visual Break with Reveal Text */}
+      {/* Visual Break with Quote */}
       <section className="py-32 border-y border-primary/10 relative overflow-hidden bg-slate-950/50">
         <div className="container mx-auto px-6 text-center relative z-10">
-          <RevealText 
-            text='"Design is not just what it looks like and feels like. Design is how it works... and who it works for."'
-            className="text-3xl md:text-5xl italic font-serif text-muted-foreground max-w-5xl mx-auto leading-tight"
-          />
+          <p className="text-3xl md:text-5xl italic font-serif text-muted-foreground max-w-5xl mx-auto leading-tight">
+            "Design is not just what it looks like and feels like. Design is how it works... and who it works for."
+          </p>
         </div>
       </section>
 
@@ -43,9 +39,9 @@ export default function Home() {
             </div>
             
             <div className="flex gap-8">
-              <a href="#" className="text-muted-foreground hover:text-accent transition-all hover:scale-125"><Twitter className="h-6 w-6" /></a>
-              <a href="#" className="text-muted-foreground hover:text-accent transition-all hover:scale-125"><Linkedin className="h-6 w-6" /></a>
-              <a href="#" className="text-muted-foreground hover:text-accent transition-all hover:scale-125"><Github className="h-6 w-6" /></a>
+              <a href="#" className="text-muted-foreground hover:text-accent transition-all hover:scale-110"><Twitter className="h-6 w-6" /></a>
+              <a href="#" className="text-muted-foreground hover:text-accent transition-all hover:scale-110"><Linkedin className="h-6 w-6" /></a>
+              <a href="#" className="text-muted-foreground hover:text-accent transition-all hover:scale-110"><Github className="h-6 w-6" /></a>
             </div>
 
             <div className="text-sm text-muted-foreground font-mono">
