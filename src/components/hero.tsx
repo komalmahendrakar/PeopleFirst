@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -68,6 +69,132 @@ const PixelBot = ({ isMarqueeHovered }: { isMarqueeHovered: boolean }) => {
         </svg>
       </motion.div>
     </motion.div>
+  );
+};
+
+/**
+ * Kage Bunshin Smoke Effect
+ */
+const PoofEffect = () => (
+  <motion.div
+    initial={{ opacity: 0, scale: 0.5 }}
+    animate={{ opacity: [0, 1, 0], scale: [0.5, 1.5, 1.8] }}
+    transition={{ duration: 0.25, ease: "easeOut" }}
+    className="absolute inset-0 flex items-center justify-center pointer-events-none z-[60]"
+  >
+    <svg viewBox="0 0 100 100" className="w-full h-full text-white fill-current opacity-80">
+      <circle cx="50" cy="50" r="30" />
+      <circle cx="35" cy="40" r="20" />
+      <circle cx="65" cy="40" r="25" />
+      <circle cx="50" cy="65" r="20" />
+      <circle cx="25" cy="60" r="15" />
+      <circle cx="75" cy="60" r="15" />
+    </svg>
+  </motion.div>
+);
+
+/**
+ * Shadow Clone Button Component
+ */
+const LevelUpButton = ({ isAnime }: { isAnime: boolean }) => {
+  const [isHovered, setIsHovered] = useState(false);
+  const [showPoof, setShowPoof] = useState(false);
+
+  useEffect(() => {
+    if (isHovered && isAnime) {
+      setShowPoof(true);
+      const timer = setTimeout(() => setShowPoof(false), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [isHovered, isAnime]);
+
+  const vibrationVariants = {
+    hover: {
+      x: isAnime ? [-2, 2, -1, 1, 0] : 0,
+      y: isAnime ? [-1, 1, -2, 2, 0] : 0,
+      transition: { repeat: Infinity, duration: 0.1 }
+    }
+  };
+
+  const glowStyle = isAnime ? {
+    filter: "drop-shadow(0 0 15px rgba(0, 255, 255, 0.8))"
+  } : {};
+
+  return (
+    <Magnetic strength={0.4} radius={80}>
+      <div 
+        className="relative"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <AnimatePresence>
+          {isHovered && isAnime && (
+            <>
+              {/* Poof cloud on emergence */}
+              {showPoof && <PoofEffect />}
+              
+              {/* Top-Left Shadow Clone */}
+              <motion.div
+                initial={{ x: 0, y: 0, opacity: 0 }}
+                animate={{ x: -40, y: -40, opacity: 0.5 }}
+                exit={{ x: 0, y: 0, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                className="absolute inset-0 z-[-1] pointer-events-none"
+              >
+                <div 
+                  className={cn(
+                    "w-full h-full flex items-center justify-center h-16 lg:h-20 px-8 lg:px-12 text-lg lg:text-xl font-black uppercase bg-cyber-cyan text-black border-4 border-black shadow-manga italic",
+                    "whitespace-nowrap"
+                  )}
+                  style={glowStyle}
+                >
+                  Level Up
+                </div>
+              </motion.div>
+
+              {/* Bottom-Right Shadow Clone */}
+              <motion.div
+                initial={{ x: 0, y: 0, opacity: 0 }}
+                animate={{ x: 40, y: 40, opacity: 0.5 }}
+                exit={{ x: 0, y: 0, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                className="absolute inset-0 z-[-1] pointer-events-none"
+              >
+                <div 
+                  className={cn(
+                    "w-full h-full flex items-center justify-center h-16 lg:h-20 px-8 lg:px-12 text-lg lg:text-xl font-black uppercase bg-cyber-cyan text-black border-4 border-black shadow-manga italic",
+                    "whitespace-nowrap"
+                  )}
+                  style={glowStyle}
+                >
+                  Level Up
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+
+        {/* Main Central Button */}
+        <motion.div
+          animate={isHovered ? "hover" : "initial"}
+          variants={vibrationVariants}
+        >
+          <Button asChild size="lg" className={cn(
+            "relative h-16 lg:h-20 px-8 lg:px-12 text-lg lg:text-xl font-black uppercase group overflow-hidden rounded-none z-10",
+            isAnime ? "bg-cyber-cyan text-black border-4 border-black shadow-manga" : "bg-emerald-600 text-white font-sans"
+          )}
+          style={isHovered ? glowStyle : {}}
+          >
+            <Link href="#start-project">
+              <span className="flex items-center relative z-10">
+                {isAnime ? "Level Up" : "Get Started"}
+                <ArrowRight className="ml-3 h-5 w-5 lg:h-6 lg:w-6 transition-transform group-hover:translate-x-2" />
+              </span>
+            </Link>
+          </Button>
+        </motion.div>
+      </div>
+    </Magnetic>
   );
 };
 
@@ -208,21 +335,7 @@ export function Hero() {
         </motion.p>
         
         <div className="flex flex-col sm:flex-row items-center justify-center gap-8 lg:gap-12 mb-16 lg:mb-24 relative z-10">
-          <Magnetic strength={0.4} radius={80}>
-            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-              <Button asChild size="lg" className={cn(
-                "relative h-16 lg:h-20 px-8 lg:px-12 text-lg lg:text-xl font-black uppercase group overflow-hidden rounded-none",
-                isAnime ? "bg-cyber-cyan text-black border-4 border-black shadow-manga" : "bg-emerald-600 text-white font-sans"
-              )}>
-                <Link href="#start-project">
-                  <span className="flex items-center relative z-10">
-                    {isAnime ? "Level Up" : "Get Started"}
-                    <ArrowRight className="ml-3 h-5 w-5 lg:h-6 lg:w-6 transition-transform group-hover:translate-x-2" />
-                  </span>
-                </Link>
-              </Button>
-            </motion.div>
-          </Magnetic>
+          <LevelUpButton isAnime={isAnime} />
           
           <Magnetic strength={0.3} radius={80}>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -254,16 +367,14 @@ export function Hero() {
               className="flex whitespace-nowrap items-center py-2"
               animate={isMarqueeHovered ? { x: undefined } : { x: ["0%", "-50%"] }}
               transition={{ 
-                duration: 80, // Cinematic slow glide (2x reduction for cinematic "drift")
+                duration: 80, 
                 repeat: Infinity, 
                 ease: "linear" 
               }}
               style={{
-                // Full stop on hover via CSS if possible, but Framer state handles it
                 animationPlayState: isMarqueeHovered ? 'paused' : 'running'
               }}
             >
-              {/* Doubled for seamlessness at slow speeds */}
               {[...marqueeUVPs, ...marqueeUVPs, ...marqueeUVPs, ...marqueeUVPs].map((item, i) => (
                 <div key={i} className="flex items-center gap-8 lg:gap-16 px-4 lg:px-8">
                   <div className="flex items-center gap-6 lg:gap-8">
@@ -272,12 +383,10 @@ export function Hero() {
                       isAnime ? "text-cyber-cyan" : "text-slate-200 not-italic font-sans text-lg"
                     )}
                     style={{
-                      // Sharper glow for better motion legibility
                       textShadow: isAnime 
                         ? '0 0 8px rgba(0, 255, 255, 0.9), 0 0 16px rgba(0, 255, 255, 0.4)' 
                         : 'none'
                     }}>
-                      {/* Bold 99.9% specifically as requested */}
                       {item.text.includes("99.9%") ? (
                         <>
                           <span className={cn("font-black", isAnime ? "text-white" : "text-emerald-400")}>99.9%</span> SYSTEM UPTIME GUARANTEED
@@ -291,7 +400,6 @@ export function Hero() {
                       {item.emoji}
                     </span>
                   </div>
-                  {/* The Separator Star */}
                   <span className={cn(
                     "text-2xl lg:text-4xl shrink-0 transition-all", 
                     isAnime ? "text-cyber-cyan drop-shadow-[0_0_15px_rgba(0,255,255,0.8)]" : "text-emerald-500"
