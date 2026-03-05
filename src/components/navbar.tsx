@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -38,14 +37,14 @@ export function Navbar() {
   ];
 
   return (
-    <nav
+    <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
         scrolled ? "bg-background/80 backdrop-blur-md border-b" : "bg-transparent"
       )}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <Link href="/" className="text-2xl font-bold flex items-center gap-2">
+      <nav className="max-w-7xl mx-auto flex items-center justify-between" aria-label="Main Navigation">
+        <Link href="/" className="text-2xl font-bold flex items-center gap-2" aria-label="PeopleFirst Home">
           <span className="text-primary">People</span>
           <span className="text-accent">First</span>
         </Link>
@@ -90,10 +89,15 @@ export function Navbar() {
         </div>
 
         {/* Mobile Toggle */}
-        <button className="md:hidden" onClick={() => setIsOpen(!isOpen)}>
+        <button 
+          className="md:hidden p-2" 
+          onClick={() => setIsOpen(!isOpen)}
+          aria-expanded={isOpen}
+          aria-label="Toggle navigation menu"
+        >
           {isOpen ? <X /> : <Menu />}
         </button>
-      </div>
+      </nav>
 
       {/* Mobile Nav */}
       <div
@@ -131,6 +135,6 @@ export function Navbar() {
           )}
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
