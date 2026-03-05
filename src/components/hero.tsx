@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -17,7 +18,8 @@ export function Hero() {
   const mouseX = useSpring(0, { damping: 30, stiffness: 200 });
   const mouseY = useSpring(0, { damping: 30, stiffness: 200 });
 
-  const heroCharacter = PlaceHolderImages.find(img => img.id === 'hero-character');
+  const jinwooImg = PlaceHolderImages.find(img => img.id === 'anime-jinwoo');
+  const luffyImg = PlaceHolderImages.find(img => img.id === 'anime-luffy');
 
   useEffect(() => {
     const unsubscribe = scrollVelocity.on("change", (v) => {
@@ -39,9 +41,19 @@ export function Hero() {
     };
   }, [scrollVelocity, mouseX, mouseY]);
 
-  // Parallax offsets: character moves opposite to mouse
-  const charX = useTransform(mouseX, [0, 1920], [30, -30]);
-  const charY = useTransform(mouseY, [0, 1080], [15, -15]);
+  // Parallax: Character moves opposite to mouse
+  const charX = useTransform(mouseX, [0, 1920], [20, -20]);
+  const charY = useTransform(mouseY, [0, 1080], [10, -10]);
+  
+  // Gaze: Rotate toward center based on mouse X
+  // Jinwoo is on the right, so if mouse is at 0 (left), he rotates right.
+  const jinwooRotate = useTransform(mouseX, [0, 1920], [8, -8]);
+  // Luffy is near center-left, he rotates slightly too
+  const luffyRotate = useTransform(mouseX, [0, 1920], [10, -10]);
+
+  // Scroll effects
+  const jinwooOpacity = useTransform(scrollY, [0, 500], [0.8, 0]);
+  const luffyImpactScale = useTransform(scrollY, [0, 100, 300], [1, 1.3, 1]);
 
   return (
     <section className="relative min-h-screen flex flex-col items-center justify-center pt-20 overflow-hidden bg-background halftone-bg">
@@ -52,18 +64,12 @@ export function Hero() {
       {/* Glow Orbs */}
       <div className="absolute inset-0 z-0 opacity-30">
         <motion.div 
-          animate={{
-            x: [0, 150, 0],
-            y: [0, -100, 0],
-          }}
+          animate={{ x: [0, 150, 0], y: [0, -100, 0] }}
           transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
           className="absolute top-[15%] left-[10%] w-[40vw] h-[40vw] bg-cyber-cyan rounded-full blur-[150px]" 
         />
         <motion.div 
-          animate={{
-            x: [0, -150, 0],
-            y: [0, 100, 0],
-          }}
+          animate={{ x: [0, -150, 0], y: [0, 100, 0] }}
           transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
           className="absolute bottom-[10%] right-[15%] w-[35vw] h-[35vw] bg-cyber-pink rounded-full blur-[130px]" 
         />
@@ -71,39 +77,61 @@ export function Hero() {
 
       <div className="container mx-auto px-6 relative z-20 text-center flex flex-col items-center">
         
-        {/* Main Character (MC) Hero Character */}
+        {/* Jinwoo: Shadow Monarch Render */}
         <motion.div 
-          style={{ x: charX, y: charY }}
+          style={{ 
+            x: charX, 
+            y: charY, 
+            rotateY: jinwooRotate,
+            opacity: jinwooOpacity
+          }}
           animate={{ scale: [1, 1.02, 1] }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute right-0 bottom-0 w-[45vw] h-[90vh] z-10 pointer-events-none hidden lg:block opacity-80"
+          className="absolute -right-20 bottom-0 w-[50vw] h-[95vh] z-10 pointer-events-none hidden lg:block"
         >
-          {heroCharacter && (
+          {jinwooImg && (
             <div className="relative w-full h-full">
                <Image 
-                src={heroCharacter.imageUrl} 
-                alt={heroCharacter.description}
+                src={jinwooImg.imageUrl} 
+                alt={jinwooImg.description}
                 fill
-                className="object-contain object-bottom filter drop-shadow-[0_0_20px_rgba(0,255,255,0.3)]"
-                data-ai-hint={heroCharacter.imageHint}
+                className="object-contain object-bottom filter drop-shadow-[0_0_30px_rgba(139,92,246,0.6)]"
+                data-ai-hint={jinwooImg.imageHint}
               />
-              {/* Floating Japanese Labels */}
+              {/* Floating Japanese Label near Jinwoo */}
               <motion.div 
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="absolute top-1/4 -left-12 bg-black/80 border-2 border-cyber-cyan text-cyber-cyan px-2 py-4 flex flex-col items-center gap-1"
+                animate={{ x: [0, 5, 0] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                className="absolute top-1/3 left-10 bg-black/80 border-2 border-cyber-pink text-cyber-pink px-2 py-4 flex flex-col items-center gap-1 shadow-[0_0_15px_rgba(255,0,255,0.4)]"
               >
-                <span className="text-[10px] font-black [writing-mode:vertical-rl]">システム起動</span>
-                <span className="w-1 h-1 bg-cyber-cyan rounded-full animate-pulse" />
+                <span className="text-[10px] font-black [writing-mode:vertical-rl]">影の君主</span>
               </motion.div>
-              <motion.div 
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 2.5, repeat: Infinity }}
-                className="absolute bottom-1/3 -left-4 bg-black/80 border-2 border-cyber-pink text-cyber-pink px-2 py-4 flex flex-col items-center gap-1"
-              >
-                <span className="text-[10px] font-black [writing-mode:vertical-rl]">データ同期</span>
-                <span className="w-1 h-1 bg-cyber-pink rounded-full animate-pulse" />
-              </motion.div>
+            </div>
+          )}
+        </motion.div>
+
+        {/* Luffy: Sun God Icon near CTA */}
+        <motion.div
+          style={{ 
+            rotateY: luffyRotate,
+            scale: luffyImpactScale
+          }}
+          animate={{ y: [0, -15, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute left-[15%] bottom-[25%] w-32 h-32 z-30 pointer-events-none hidden md:block"
+        >
+          {luffyImg && (
+            <div className="relative w-full h-full">
+              <Image 
+                src={luffyImg.imageUrl} 
+                alt={luffyImg.description}
+                fill
+                className="object-contain animate-pulse filter drop-shadow-[0_0_20px_rgba(255,255,255,0.5)]"
+                data-ai-hint={luffyImg.imageHint}
+              />
+               <div className="absolute -top-4 -left-4 bg-cyber-yellow text-black text-[8px] font-black px-1 border border-black rotate-[-12deg] uppercase">
+                解放のドラム
+              </div>
             </div>
           )}
         </motion.div>
@@ -145,7 +173,6 @@ export function Hero() {
                     Level Up
                     <ArrowRight className="ml-3 h-6 w-6 transition-transform group-hover:translate-x-2" />
                   </span>
-                  {/* Manga Impact Flash Effect */}
                   <motion.div 
                     initial={{ scale: 0, opacity: 0 }}
                     whileHover={{ scale: 4, opacity: [0, 0.5, 0] }}

@@ -7,6 +7,18 @@
       "imageHint": "abstract dark digital background"
     },
     {
+      "id": "anime-jinwoo",
+      "description": "Sung Jinwoo Shadow Monarch character render, high-detail dark aesthetic",
+      "imageUrl": "https://picsum.photos/seed/jinwoo-monarch/800/1200",
+      "imageHint": "anime dark warrior"
+    },
+    {
+      "id": "anime-luffy",
+      "description": "Luffy Gear 5 Sun God render, laughing and energetic white aesthetic",
+      "imageUrl": "https://picsum.photos/seed/luffy-gear5/400/400",
+      "imageHint": "anime laughing hero"
+    },
+    {
       "id": "service-web",
       "description": "Modern web development setup with code on screen",
       "imageUrl": "https://picsum.photos/seed/webdev/600/400",
