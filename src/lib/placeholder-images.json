@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Abstract dark digital background with subtle purple and cyan glows",
+      "imageUrl": "https://picsum.photos/seed/peoplefirst-hero/1200/800",
+      "imageHint": "abstract dark digital background"
+    },
+    {
+      "id": "service-web",
+      "description": "Modern web development setup with code on screen",
+      "imageUrl": "https://picsum.photos/seed/webdev/600/400",
+      "imageHint": "web development code"
+    },
+    {
+      "id": "service-ai",
+      "description": "AI neural network visualization",
+      "imageUrl": "https://picsum.photos/seed/ai-tech/600/400",
+      "imageHint": "artificial intelligence neural"
+    },
+    {
+      "id": "service-ux",
+      "description": "UX design wireframes and user testing",
+      "imageUrl": "https://picsum.photos/seed/ux-design/600/400",
+      "imageHint": "ux design wireframe"
+    }
+  ]
 }
