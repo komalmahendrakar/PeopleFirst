@@ -25,6 +25,29 @@
     --ring: 180 100% 50%;
     --radius: 0px;
   }
+
+  .corporate {
+    --background: 220 15% 10%;
+    --foreground: 210 20% 98%;
+    --card: 220 15% 15%;
+    --card-foreground: 210 20% 98%;
+    --popover: 220 15% 10%;
+    --popover-foreground: 210 20% 98%;
+    --primary: 160 84% 39%;
+    --primary-foreground: 210 20% 98%;
+    --secondary: 220 70% 50%;
+    --secondary-foreground: 210 20% 98%;
+    --muted: 220 15% 20%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 160 84% 39%;
+    --accent-foreground: 210 20% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 215 20% 25%;
+    --input: 215 20% 20%;
+    --ring: 160 84% 39%;
+    --radius: 8px;
+  }
 }
 
 @layer base {
@@ -32,7 +55,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body overflow-x-hidden antialiased;
+    @apply bg-background text-foreground font-body overflow-x-hidden antialiased transition-colors duration-500;
   }
 }
 
@@ -41,20 +64,40 @@
   background-size: 20px 20px;
 }
 
+.corporate .halftone-bg {
+  background-image: none;
+}
+
 .manga-card {
   @apply border-4 border-black shadow-manga transition-all duration-200 bg-white text-black;
+}
+
+.corporate .manga-card {
+  @apply border border-border shadow-lg bg-card text-card-foreground rounded-xl;
 }
 
 .manga-card:hover {
   @apply -translate-x-1 -translate-y-1 shadow-manga-hover;
 }
 
+.corporate .manga-card:hover {
+  @apply translate-y-0 translate-x-0 shadow-xl;
+}
+
 .cyber-text-glow {
   text-shadow: 0 0 15px rgba(0, 255, 255, 0.9), 0 0 30px rgba(0, 255, 255, 0.4);
 }
 
+.corporate .cyber-text-glow {
+  text-shadow: none;
+}
+
 .pink-text-glow {
   text-shadow: 0 0 15px rgba(255, 0, 255, 0.9), 0 0 30px rgba(255, 0, 255, 0.4);
+}
+
+.corporate .pink-text-glow {
+  text-shadow: none;
 }
 
 .scanlines {
@@ -70,6 +113,10 @@
     rgba(0, 0, 0, 0.1) 50%
   );
   background-size: 100% 4px;
+}
+
+.corporate .scanlines {
+  display: none;
 }
 
 .speed-lines-overlay {
@@ -88,6 +135,10 @@
     transparent 2deg 360deg
   );
   z-index: 5;
+}
+
+.corporate .speed-lines-overlay {
+  display: none;
 }
 
 @keyframes glitch {
@@ -111,8 +162,16 @@
   @apply bg-background border-l-4 border-black;
 }
 
+.corporate ::-webkit-scrollbar-track {
+  @apply border-none bg-muted;
+}
+
 ::-webkit-scrollbar-thumb {
   @apply bg-cyber-cyan border-4 border-black;
+}
+
+.corporate ::-webkit-scrollbar-thumb {
+  @apply bg-primary rounded-full border-none;
 }
 
 html {

@@ -1,15 +1,16 @@
 "use client";
 
 import React from "react";
-import { Github, Twitter, Linkedin, ArrowUp, Check } from "lucide-react";
+import { Github, Twitter, Linkedin, ArrowUp, Check, Shield } from "lucide-react";
 import { motion } from "framer-motion";
+import { useReality } from "./reality-context";
+import { cn } from "@/lib/utils";
 
 /**
  * Cyberpunk Terminal Footer
- * Features high-contrast industrial borders, Katakana branding, 
- * glitching social icons, and a system status readout.
  */
 export function Footer() {
+  const { isAnime } = useReality();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -17,43 +18,56 @@ export function Footer() {
   const socialIconVariants = {
     hover: {
       scale: 1.3,
-      rotate: [0, -5, 5, -5, 0],
-      filter: [
+      rotate: isAnime ? [0, -5, 5, -5, 0] : 0,
+      filter: isAnime ? [
         "drop-shadow(0 0 0px #00ffff)",
         "drop-shadow(2px 2px 5px #ff00ff)",
         "drop-shadow(-2px -2px 5px #00ffff)",
         "drop-shadow(0 0 0px #00ffff)",
-      ],
+      ] : "none",
       transition: {
         duration: 0.2,
-        repeat: Infinity,
+        repeat: isAnime ? Infinity : 0,
       },
     },
   };
 
   return (
-    <footer className="py-12 lg:py-24 border-t-4 border-black bg-slate-900 relative z-10 overflow-hidden halftone-bg shadow-[0_-4px_15px_rgba(0,255,255,0.3)]">
-      {/* Moving Scanline Overlay for Footer */}
-      <div className="absolute inset-0 pointer-events-none opacity-10 overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] animate-pulse" />
-      </div>
+    <footer className={cn(
+      "py-12 lg:py-24 relative z-10 overflow-hidden halftone-bg transition-colors duration-500",
+      isAnime ? "bg-slate-900 border-t-4 border-black shadow-[0_-4px_15px_rgba(0,255,255,0.3)]" : "bg-slate-950 border-t border-emerald-500/10"
+    )}>
+      {/* Moving Scanline Overlay for Footer - Anime Only */}
+      {isAnime && (
+        <div className="absolute inset-0 pointer-events-none opacity-10 overflow-hidden">
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] animate-pulse" />
+        </div>
+      )}
 
       <div className="container max-w-7xl mx-auto px-6 lg:px-8 relative z-20">
         <div className="flex flex-col md:flex-row justify-between items-center gap-8 md:gap-12 mb-12 lg:mb-16">
-          {/* Manga Branding Section */}
+          {/* Branding Section */}
           <div className="text-center md:text-left">
             <motion.div 
-              whileHover={{ skewX: -10 }}
-              className="text-2xl lg:text-4xl font-black italic tracking-tighter flex flex-col leading-none mb-2"
+              whileHover={{ skewX: isAnime ? -10 : 0 }}
+              className={cn(
+                "text-2xl lg:text-4xl font-black italic tracking-tighter flex flex-col leading-none mb-2",
+                !isAnime && "not-italic font-sans tracking-tight"
+              )}
             >
               <span className="text-white">PEOPLE</span>
-              <span className="text-cyber-pink pink-text-glow">FIRST</span>
+              <span className={isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"}>FIRST</span>
             </motion.div>
-            <div className="text-destructive font-black text-[10px] lg:text-xs uppercase tracking-[0.4em] cyber-text-glow">
-              ピーポ・ファースト // PEOPLE FIRST
-            </div>
-            <p className="text-muted-foreground mt-4 font-bold uppercase text-[8px] lg:text-[10px] italic tracking-widest border-l-2 border-cyber-cyan pl-3">
-              Digital Architecture: Level Up Your Presence.
+            {isAnime && (
+              <div className="text-destructive font-black text-[10px] lg:text-xs uppercase tracking-[0.4em] cyber-text-glow">
+                ピーポ・ファースト // PEOPLE FIRST
+              </div>
+            )}
+            <p className={cn(
+              "mt-4 font-bold uppercase text-[8px] lg:text-[10px] tracking-widest",
+              isAnime ? "italic border-l-2 border-cyber-cyan pl-3 text-muted-foreground" : "font-sans normal-case text-slate-500"
+            )}>
+              {isAnime ? "Digital Architecture: Level Up Your Presence." : "Strategic technical solutions for enterprise scalability."}
             </p>
           </div>
           
@@ -69,7 +83,10 @@ export function Footer() {
                 href="#"
                 variants={socialIconVariants}
                 whileHover="hover"
-                className="text-white hover:text-cyber-cyan transition-colors"
+                className={cn(
+                  "transition-colors",
+                  isAnime ? "text-white hover:text-cyber-cyan" : "text-slate-500 hover:text-emerald-500"
+                )}
                 aria-label={social.label}
               >
                 {social.icon}
@@ -82,9 +99,12 @@ export function Footer() {
             <motion.button
               onClick={scrollToTop}
               whileHover={{ scale: 1.15 }}
-              animate={{ scale: [1, 1.08, 1] }}
+              animate={isAnime ? { scale: [1, 1.08, 1] } : {}}
               transition={{ repeat: Infinity, duration: 1.5 }}
-              className="bg-black text-white p-4 lg:p-5 rounded-full border-4 border-white shadow-manga group hover:bg-cyber-cyan hover:text-black transition-all"
+              className={cn(
+                "p-4 lg:p-5 transition-all group",
+                isAnime ? "bg-black text-white rounded-full border-4 border-white shadow-manga hover:bg-cyber-cyan hover:text-black" : "bg-slate-900 text-emerald-500 border border-emerald-500/20 rounded-xl hover:bg-emerald-500 hover:text-white"
+              )}
             >
               <ArrowUp className="h-6 w-6 lg:h-8 lg:w-8 transition-transform group-hover:-translate-y-2" />
             </motion.button>
@@ -93,9 +113,15 @@ export function Footer() {
         </div>
 
         {/* Terminal Status Bar & Copyright */}
-        <div className="flex flex-col md:flex-row justify-between items-center pt-6 lg:pt-8 border-t-2 border-white/10 gap-6">
-          <div className="flex items-center gap-4 text-emerald-500 font-mono text-[10px] lg:text-xs animate-pulse cyber-text-glow">
-            <span className="w-1.5 h-1.5 lg:w-2 lg:h-2 bg-emerald-500 rounded-full shadow-[0_0_8px_#10b981]" />
+        <div className={cn("flex flex-col md:flex-row justify-between items-center pt-6 lg:pt-8 border-t-2 gap-6", isAnime ? "border-white/10" : "border-emerald-500/5")}>
+          <div className={cn(
+            "flex items-center gap-4 font-mono text-[10px] lg:text-xs",
+            isAnime ? "text-emerald-500 animate-pulse cyber-text-glow" : "text-slate-600"
+          )}>
+            <span className={cn(
+              "w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full",
+              isAnime ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-slate-700"
+            )} />
             [ SYSTEM: ONLINE // LATENCY: 24MS ]
           </div>
 
@@ -103,9 +129,18 @@ export function Footer() {
             <span>© {new Date().getFullYear()} PeopleFirst Studio.</span>
             
             {/* Hanko Seal Verified Stamp */}
-            <div className="border-4 border-destructive text-destructive px-1.5 py-0.5 rounded-sm rotate-12 flex flex-col items-center justify-center scale-75 lg:scale-90 opacity-90 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] bg-black/20">
-              <span className="text-[12px] lg:text-[14px] font-black leading-none">済</span>
-              <Check className="h-2 w-2 lg:h-3 lg:w-3" />
+            <div className={cn(
+              "px-1.5 py-0.5 rounded-sm flex flex-col items-center justify-center scale-75 lg:scale-90 opacity-90",
+              isAnime ? "border-4 border-destructive text-destructive rotate-12 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] bg-black/20" : "border border-emerald-500 text-emerald-500"
+            )}>
+              {isAnime ? (
+                <>
+                  <span className="text-[12px] lg:text-[14px] font-black leading-none">済</span>
+                  <Check className="h-2 w-2 lg:h-3 lg:w-3" />
+                </>
+              ) : (
+                <Shield className="h-4 w-4" />
+              )}
             </div>
           </div>
         </div>
