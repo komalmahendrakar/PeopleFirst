@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, MousePointer2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Magnetic } from "@/components/magnetic";
@@ -102,8 +102,8 @@ export function Hero() {
           Bespoke engineering meets soulful design. We prioritize human experience through technical excellence.
         </motion.p>
         
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-8 mb-20">
-          <Magnetic strength={0.3}>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-8 mb-24">
+          <Magnetic strength={0.4} radius={60}>
             <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-10 h-16 text-lg font-bold group shadow-2xl shadow-accent/30 relative overflow-hidden">
               <Link href="#start-project">
                 <span className="relative z-10 flex items-center">
@@ -114,34 +114,71 @@ export function Hero() {
             </Button>
           </Magnetic>
           
-          <Magnetic strength={0.2}>
+          <Magnetic strength={0.3} radius={60}>
             <Button variant="outline" size="lg" className="rounded-full px-10 h-16 text-lg border-primary/30 hover:bg-primary/5 backdrop-blur-md transition-all">
               <Link href="#services">Explore Services</Link>
             </Button>
           </Magnetic>
         </div>
 
-        {/* Marquee Trust Bar */}
-        <div className="relative w-full max-w-4xl mx-auto overflow-hidden py-4 border-y border-white/5 backdrop-blur-sm">
-          <motion.div 
-            animate={{ x: [0, -1000] }}
-            transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-            className="flex whitespace-nowrap gap-12 items-center"
-          >
-            {[1, 2, 3, 4].map((i) => (
-              <React.Fragment key={i}>
-                <span className="text-muted-foreground/60 text-sm font-mono flex items-center gap-2">
-                  <span className="text-accent">✦</span> Trusted by 20+ Startups
-                </span>
-                <span className="text-muted-foreground/60 text-sm font-mono flex items-center gap-2">
-                  <span className="text-primary">✦</span> 99.9% Uptime Guaranteed
-                </span>
-                <span className="text-muted-foreground/60 text-sm font-mono flex items-center gap-2">
-                  <span className="text-accent">✦</span> Human-Centric Design
-                </span>
-              </React.Fragment>
+        {/* High-End Marquee Trust Bar */}
+        <div className="relative w-full overflow-hidden py-8 bg-white/5 backdrop-blur-xl border-y border-white/20">
+          <div className="flex whitespace-nowrap animate-marquee group items-center">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="flex items-center gap-12 px-6 group-hover:[animation-play-state:paused]">
+                <div className="flex items-center gap-6 group/item transition-transform hover:scale-105 duration-300">
+                  <span className="text-slate-100 text-2xl font-black font-mono tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]">
+                    TRUSTED BY 20+ STARTUPS
+                  </span>
+                  <motion.span 
+                    animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                    className="text-accent text-3xl drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]"
+                  >
+                    ✦
+                  </motion.span>
+                </div>
+                
+                <div className="flex items-center gap-6 group/item transition-transform hover:scale-105 duration-300">
+                  <span className="text-slate-100 text-2xl font-black font-mono tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]">
+                    99.9% UPTIME GUARANTEED
+                  </span>
+                  <motion.span 
+                    animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 2, delay: 0.5, repeat: Infinity }}
+                    className="text-accent text-3xl drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]"
+                  >
+                    ✦
+                  </motion.span>
+                </div>
+
+                <div className="flex items-center gap-6 group/item transition-transform hover:scale-105 duration-300">
+                  <span className="text-slate-100 text-2xl font-black font-mono tracking-tighter drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]">
+                    HUMAN-CENTRIC DESIGN
+                  </span>
+                  <motion.span 
+                    animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 2, delay: 1, repeat: Infinity }}
+                    className="text-accent text-3xl drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]"
+                  >
+                    ✦
+                  </motion.span>
+                </div>
+              </div>
             ))}
-          </motion.div>
+          </div>
+
+          <style jsx global>{`
+            @keyframes marquee {
+              0% { transform: translateX(0); }
+              100% { transform: translateX(-50%); }
+            }
+            .animate-marquee {
+              display: flex;
+              width: fit-content;
+              animation: marquee 25s linear infinite;
+            }
+          `}</style>
         </div>
       </div>
 
