@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { SecurityAudit } from "@/components/security-audit";
 import { Manifesto } from "@/components/manifesto";
-import { Github, Twitter, Linkedin } from "lucide-react";
+import { Footer } from "@/components/footer";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -53,31 +53,7 @@ export default function Home() {
 
         <ProjectForm />
 
-        <footer className="py-16 border-t border-primary/10 bg-slate-900 relative z-10">
-          <div className="container mx-auto px-6">
-            <div className="flex flex-col md:flex-row justify-between items-center gap-12">
-              <div>
-                <div className="text-3xl font-bold flex items-center gap-2 mb-4">
-                  <span className="text-primary">People</span>
-                  <span className="text-accent">First</span>
-                </div>
-                <p className="text-muted-foreground">
-                  Building a better web, one empathetic project at a time.
-                </p>
-              </div>
-              
-              <nav className="flex gap-8" aria-label="Social links">
-                <a href="#" className="text-muted-foreground hover:text-accent transition-all hover:scale-110" aria-label="Twitter"><Twitter className="h-6 w-6" /></a>
-                <a href="#" className="text-muted-foreground hover:text-accent transition-all hover:scale-110" aria-label="LinkedIn"><Linkedin className="h-6 w-6" /></a>
-                <a href="#" className="text-muted-foreground hover:text-accent transition-all hover:scale-110" aria-label="GitHub"><Github className="h-6 w-6" /></a>
-              </nav>
-
-              <div className="text-sm text-muted-foreground font-mono">
-                © {new Date().getFullYear()} PeopleFirst Studio. All rights reserved.
-              </div>
-            </div>
-          </div>
-        </footer>
+        <Footer />
         
         <SecurityAudit />
         <Toaster />
