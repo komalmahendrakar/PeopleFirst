@@ -90,30 +90,32 @@ export function Navbar() {
       className={cn(
         "fixed top-0 left-0 right-0 z-[100] transition-all duration-300 px-6",
         scrolled 
-          ? cn("h-20 lg:h-24 bg-black/80 backdrop-blur-xl border-b-4", isAnime ? "border-cyber-cyan shadow-manga" : "border-emerald-500/20") 
-          : "h-24 lg:h-32 bg-transparent"
+          ? cn("h-20 lg:h-32 bg-black/80 backdrop-blur-xl border-b-4", isAnime ? "border-cyber-cyan shadow-manga" : "border-emerald-500/20") 
+          : "h-24 lg:h-40 bg-transparent"
       )}
     >
-      <nav className="h-full max-w-7xl mx-auto flex items-center relative" aria-label="Main Navigation">
-        {/* Brand Logo with Glitch FX */}
-        <motion.div
-          whileHover={{ scale: 1.05, rotate: isAnime ? -2 : 0 }}
-          className={cn("relative group shrink-0", isAnime && "animate-glitch")}
-        >
-          <Link href="/" className="text-xl lg:text-3xl font-black italic tracking-tighter flex flex-col leading-none" aria-label="PeopleFirst Home">
-            <span className={cn("text-white", isAnime && "border-b-4 border-cyber-cyan pb-1")}>PEOPLE</span>
-            <span className={cn(isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500")}>FIRST</span>
-          </Link>
-          {isAnime && (
-            <div className="absolute -top-4 -right-8 bg-cyber-yellow text-black text-[8px] font-black px-1 border border-black uppercase rotate-12">
-              Ver. 2.5
-            </div>
-          )}
-        </motion.div>
+      <nav className="h-full max-w-7xl mx-auto flex items-center justify-between relative" aria-label="Main Navigation">
+        {/* Brand Logo stack with Reality Toggle beneath */}
+        <div className="flex flex-col gap-3 shrink-0">
+          <motion.div
+            whileHover={{ scale: 1.02, rotate: isAnime ? -1 : 0 }}
+            className={cn("relative group", isAnime && "animate-glitch")}
+          >
+            <Link href="/" className="text-xl lg:text-3xl font-black italic tracking-tighter flex flex-col leading-none" aria-label="PeopleFirst Home">
+              <span className={cn("text-white", isAnime && "border-b-4 border-cyber-cyan pb-1")}>PEOPLE</span>
+              <span className={cn(isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500")}>FIRST</span>
+            </Link>
+            {isAnime && (
+              <div className="absolute -top-4 -right-8 bg-cyber-yellow text-black text-[8px] font-black px-1 border border-black uppercase rotate-12">
+                Ver. 2.5
+              </div>
+            )}
+          </motion.div>
 
-        {/* Floating Reality Toggle - Absolute Center Centerpiece */}
-        <div className="absolute left-1/2 -translate-x-1/2 hidden lg:block z-[110]">
-          <RealityToggle />
+          {/* New Positioned Reality Toggle */}
+          <div className="hidden lg:block">
+            <RealityToggle />
+          </div>
         </div>
 
         {/* Right Side Controls */}

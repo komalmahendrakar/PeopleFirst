@@ -119,7 +119,7 @@ export function Hero() {
 
   return (
     <section className={cn(
-      "relative min-h-[90vh] lg:min-h-screen flex flex-col items-center justify-center pt-24 lg:pt-32 overflow-hidden",
+      "relative min-h-[90vh] lg:min-h-screen flex flex-col items-center justify-center pt-10 lg:pt-16 overflow-hidden",
       isAnime ? "bg-background halftone-bg" : "bg-slate-950"
     )}>
       {/* Cinematic Overlays */}

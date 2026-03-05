@@ -3,133 +3,174 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useReality } from "./reality-context";
-import { Briefcase, Eye, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * RealityToggle Centerpiece
- * A high-fidelity, sentient switch that controls the studio's global 'Reality'.
+ * RealityToggle: Obito's Mask Centerpiece
+ * A vertical tactical switch that controls the studio's global 'Reality'.
  */
 export function RealityToggle() {
   const { isAnime, toggleReality } = useReality();
   const [isHovered, setIsHovered] = useState(false);
   const [hasPulsePlayed, setHasPulsePlayed] = useState(false);
 
-  // Play welcome pulse once on mount
   useEffect(() => {
     const timer = setTimeout(() => setHasPulsePlayed(true), 2000);
     return () => clearTimeout(timer);
   }, []);
 
-  return (
-    <div className="relative flex flex-col items-center">
-      {/* Tactical Tooltip */}
-      <AnimatePresence>
-        {isHovered && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.8 }}
-            animate={{ opacity: 1, y: -20, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.8 }}
-            className={cn(
-              "absolute -top-12 px-3 py-1 rounded-none border-2 z-[110] whitespace-nowrap pointer-events-none",
-              isAnime 
-                ? "bg-black border-cyber-cyan text-cyber-cyan cyber-text-glow font-black italic text-[10px]" 
-                : "bg-slate-900 border-emerald-500 text-emerald-500 font-sans font-bold text-[9px]"
-            )}
-          >
-            <div className="flex items-center gap-2">
-              <Zap className="h-3 w-3 animate-pulse" />
-              CHOOSE YOUR REALITY
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+  const KamuiSwirl = () => (
+    <motion.div
+      initial={false}
+      animate={isHovered ? { scale: 1.5, rotate: 360, opacity: 0.3 } : { scale: 0, rotate: 0, opacity: 0 }}
+      className="absolute inset-0 pointer-events-none z-0"
+    >
+      <svg viewBox="0 0 100 100" className="w-full h-full text-white/40">
+        <path 
+          d="M50 10 Q 90 10, 90 50 Q 90 90, 50 90 Q 10 90, 10 50 Q 10 10, 50 10" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="1" 
+          strokeDasharray="4 4"
+        />
+        <path 
+          d="M50 20 Q 80 20, 80 50 Q 80 80, 50 80 Q 20 80, 20 50 Q 20 20, 50 20" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="0.5" 
+          strokeDasharray="2 2"
+        />
+      </svg>
+    </motion.div>
+  );
 
-      <motion.div
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        initial={false}
-        animate={!hasPulsePlayed ? {
-          scale: [1, 1.1, 1, 1.1, 1],
-          filter: [
-            "drop-shadow(0 0 0px rgba(0,255,255,0))",
-            "drop-shadow(0 0 20px rgba(0,255,255,0.6))",
-            "drop-shadow(0 0 0px rgba(0,255,255,0))",
-            "drop-shadow(0 0 20px rgba(255,0,255,0.6))",
-            "drop-shadow(0 0 0px rgba(0,255,255,0))"
-          ]
-        } : {}}
-        transition={{ duration: 2, ease: "easeInOut" }}
-        className={cn(
-          "flex items-center gap-4 px-6 py-2 rounded-full backdrop-blur-xl border-2 transition-all duration-500 z-[100]",
-          isAnime 
-            ? "bg-black/40 border-cyber-cyan/30 shadow-[0_0_25px_rgba(0,255,255,0.15)]" 
-            : "bg-slate-950/20 border-emerald-500/10 shadow-none"
-        )}
-      >
-        <span className={cn(
-          "text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300",
-          isAnime ? "text-cyber-cyan cyber-text-glow italic" : "text-muted-foreground"
-        )}>
-          ANIME
-        </span>
+  const ObitoMask = () => (
+    <div className="relative w-12 h-12 flex items-center justify-center">
+      {/* Mask Base with Spiral Pattern */}
+      <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_10px_rgba(249,115,22,0.4)]">
+        <circle cx="50" cy="50" r="45" fill="#f97316" stroke="black" strokeWidth="2" />
+        <path 
+          d="M50 50 C 95 40, 95 10, 50 5 C 5 10, 5 40, 50 50 M50 50 C 95 60, 95 90, 50 95 C 5 90, 5 60, 50 50" 
+          fill="none" 
+          stroke="black" 
+          strokeWidth="1.5" 
+          opacity="0.4"
+        />
+        <path 
+          d="M50 50 L 95 50 M50 50 L 5 50" 
+          stroke="black" 
+          strokeWidth="1" 
+          opacity="0.2"
+        />
+        {/* The Eye Hole */}
+        <circle cx="50" cy="50" r="14" fill="black" />
+      </svg>
+    </div>
+  );
+
+  const EyeThumb = () => (
+    <motion.div
+      animate={{ 
+        scale: isHovered ? 1.1 : 1,
+        filter: isAnime ? "drop-shadow(0 0 8px #ef4444)" : "none"
+      }}
+      className="absolute z-20 w-8 h-8 flex items-center justify-center pointer-events-none"
+    >
+      {isAnime ? (
+        /* Sharingan Eye */
+        <svg viewBox="0 0 24 24" className="w-full h-full">
+          <circle cx="12" cy="12" r="10" fill="#ef4444" />
+          <circle cx="12" cy="12" r="3" fill="black" />
+          <circle cx="12" cy="6" r="1.5" fill="black" />
+          <circle cx="7" cy="15" r="1.5" fill="black" />
+          <circle cx="17" cy="15" r="1.5" fill="black" />
+        </svg>
+      ) : (
+        /* Rinnegan Eye */
+        <svg viewBox="0 0 24 24" className="w-full h-full opacity-60">
+          <circle cx="12" cy="12" r="10" fill="#94a3b8" />
+          <circle cx="12" cy="12" r="8" fill="none" stroke="#475569" strokeWidth="0.5" />
+          <circle cx="12" cy="12" r="6" fill="none" stroke="#475569" strokeWidth="0.5" />
+          <circle cx="12" cy="12" r="4" fill="none" stroke="#475569" strokeWidth="0.5" />
+          <circle cx="12" cy="12" r="2" fill="#475569" />
+        </svg>
+      )}
+    </motion.div>
+  );
+
+  return (
+    <div className="relative flex items-center gap-4">
+      {/* Anime Label - Rotated Vertical */}
+      <span className={cn(
+        "text-[8px] font-black uppercase tracking-[0.3em] transition-all duration-300 [writing-mode:vertical-lr] rotate-180",
+        isAnime ? "text-cyber-cyan cyber-text-glow" : "text-muted-foreground"
+      )}>
+        ANIME
+      </span>
+
+      <div className="relative flex flex-col items-center">
+        {/* Tactical Tooltip */}
+        <AnimatePresence>
+          {isHovered && (
+            <motion.div
+              initial={{ opacity: 0, x: 20, scale: 0.8 }}
+              animate={{ opacity: 1, x: 50, scale: 1 }}
+              exit={{ opacity: 0, x: 20, scale: 0.8 }}
+              className={cn(
+                "absolute top-0 px-3 py-1 rounded-none border-2 z-[110] whitespace-nowrap pointer-events-none",
+                isAnime 
+                  ? "bg-black border-cyber-cyan text-cyber-cyan cyber-text-glow font-black italic text-[8px]" 
+                  : "bg-slate-900 border-emerald-500 text-emerald-500 font-sans font-bold text-[8px]"
+              )}
+            >
+              CHOOSE YOUR REALITY
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <button
           onClick={toggleReality}
-          className={cn(
-            "relative w-20 h-10 rounded-full transition-all duration-500 flex items-center p-1.5 overflow-hidden",
-            isAnime 
-              ? "bg-black border-2 border-cyber-pink shadow-[0_0_15px_rgba(255,0,255,0.3)]" 
-              : "bg-slate-800 border-2 border-emerald-500/50"
-          )}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          className="relative group focus:outline-none"
+          aria-label="Reality Toggle"
         >
-          {/* Shockwave Ripple on Hover */}
+          {/* Kamui Distortion Effect */}
+          <KamuiSwirl />
+
+          {/* Mask Chassis */}
+          <div className="relative z-10">
+            <ObitoMask />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <EyeThumb />
+            </div>
+          </div>
+
+          {/* Shockwave Pulse */}
           <AnimatePresence>
             {isHovered && (
               <motion.div
                 initial={{ scale: 0, opacity: 0.5 }}
-                animate={{ scale: 3, opacity: 0 }}
+                animate={{ scale: 2.5, opacity: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.8, repeat: Infinity }}
+                transition={{ duration: 1.2, repeat: Infinity }}
                 className={cn(
                   "absolute inset-0 rounded-full",
-                  isAnime ? "bg-cyber-pink/20" : "bg-emerald-500/10"
+                  isAnime ? "bg-cyber-pink/10" : "bg-emerald-500/5"
                 )}
               />
             )}
           </AnimatePresence>
-
-          <motion.div
-            animate={{ 
-              x: isAnime ? 0 : 40,
-              scale: isHovered ? 1.15 : 1
-            }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            className={cn(
-              "w-7 h-7 rounded-full flex items-center justify-center shadow-xl relative z-10",
-              isAnime ? "bg-cyber-pink" : "bg-emerald-500"
-            )}
-          >
-            {isAnime ? (
-              <motion.div
-                animate={isHovered ? { scale: [1, 1.2, 1] } : {}}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
-                <Eye className="w-4 h-4 text-white" />
-              </motion.div>
-            ) : (
-              <Briefcase className="w-4 h-4 text-slate-900" />
-            )}
-          </motion.div>
         </button>
+      </div>
 
-        <span className={cn(
-          "text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300",
-          !isAnime ? "text-emerald-500" : "text-muted-foreground"
-        )}>
-          CORP
-        </span>
-      </motion.div>
+      {/* Corporate Label - Rotated Vertical */}
+      <span className={cn(
+        "text-[8px] font-black uppercase tracking-[0.3em] transition-all duration-300 [writing-mode:vertical-lr]",
+        !isAnime ? "text-emerald-500" : "text-muted-foreground"
+      )}>
+        CORP
+      </span>
     </div>
   );
 }
