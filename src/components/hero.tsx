@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -21,7 +22,7 @@ const PixelBot = ({ isMarqueeHovered }: { isMarqueeHovered: boolean }) => {
         x: ["2vw", "88vw", "2vw"],
       } : {}}
       transition={{
-        x: { duration: 40, repeat: Infinity, ease: "linear" },
+        x: { duration: 30, repeat: Infinity, ease: "linear" },
       }}
     >
       <motion.div
@@ -105,11 +106,11 @@ export function Hero() {
   const mascotY = useTransform(mouseY, [0, 1080], [10, -10]);
 
   const marqueeUVPs = [
-    { text: "[ 01 ] TRUSTED BY 20+ GLOBAL STARTUPS", emoji: "✦" },
-    { text: "[ 02 ] 99.9% SYSTEM UPTIME GUARANTEED", emoji: "⚡" },
-    { text: "[ 03 ] HUMAN-CENTRIC AI INTEGRATION", emoji: "🤖" },
-    { text: "[ 04 ] 50+ KINETIC INTERFACES DEPLOYED", emoji: "🌊" },
-    { text: "[ 05 ] 24/7 ELITE DEVELOPER SUPPORT", emoji: "🛡️" },
+    { text: "TRUSTED BY 20+ GLOBAL STARTUPS", emoji: "✦" },
+    { text: "99.9% SYSTEM UPTIME GUARANTEED", emoji: "⚡" },
+    { text: "HUMAN-CENTRIC AI INTEGRATION", emoji: "🤖" },
+    { text: "50+ KINETIC INTERFACES DEPLOYED", emoji: "🌊" },
+    { text: "24/7 ELITE DEVELOPER SUPPORT", emoji: "🛡️" },
   ];
 
   return (
@@ -254,28 +255,37 @@ export function Hero() {
               className="flex whitespace-nowrap items-center py-2"
               animate={{ x: ["0%", "-50%"] }}
               transition={{ 
-                duration: isMarqueeHovered ? 40 : 20, 
+                duration: isMarqueeHovered ? 28 : 14, // 1.5x speed normally, 50% slowdown on hover
                 repeat: Infinity, 
                 ease: "linear" 
               }}
             >
-              {[...marqueeUVPs, ...marqueeUVPs].map((item, i) => (
+              {[...marqueeUVPs, ...marqueeUVPs, ...marqueeUVPs].map((item, i) => (
                 <div key={i} className="flex items-center gap-8 lg:gap-16 px-4 lg:px-8">
                   <div className="flex items-center gap-6 lg:gap-8">
                     <span className={cn(
-                      "text-xl lg:text-3xl font-black italic uppercase tracking-tighter",
-                      isAnime ? "text-slate-100 drop-shadow-[0_0_12px_rgba(0,255,255,0.8)]" : "text-slate-400 not-italic font-sans text-lg"
+                      "text-xl lg:text-3xl font-black italic uppercase tracking-tighter transition-all duration-300",
+                      isAnime ? "text-cyber-cyan" : "text-slate-400 not-italic font-sans text-lg"
                     )}
                     style={{
-                      textShadow: isAnime ? '0 0 15px rgba(0, 255, 255, 0.9), 0 0 30px rgba(0, 255, 255, 0.4)' : 'none'
+                      textShadow: isAnime 
+                        ? '0 0 10px rgba(0, 255, 255, 0.9), 0 0 20px rgba(0, 255, 255, 0.6), 0 0 40px rgba(0, 255, 255, 0.4)' 
+                        : 'none'
                     }}>
-                      {item.text} {item.emoji}
+                      {item.text}
                     </span>
                     <span className={cn(
-                      "text-2xl lg:text-4xl animate-pulse shrink-0", 
-                      isAnime ? "text-cyber-cyan" : "text-emerald-500"
-                    )}>✦</span>
+                      "text-2xl lg:text-4xl animate-pulse shrink-0 transition-all", 
+                      isAnime ? "text-cyber-cyan drop-shadow-[0_0_15px_rgba(0,255,255,0.8)]" : "text-emerald-500"
+                    )}>
+                      {item.emoji}
+                    </span>
                   </div>
+                  {/* The Separator Star */}
+                  <span className={cn(
+                    "text-2xl lg:text-4xl shrink-0 transition-all", 
+                    isAnime ? "text-cyber-cyan drop-shadow-[0_0_15px_rgba(0,255,255,0.8)]" : "text-emerald-500"
+                  )}>✦</span>
                 </div>
               ))}
             </motion.div>
