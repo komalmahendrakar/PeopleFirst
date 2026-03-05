@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight, Zap, Target } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, useScroll, useVelocity, useTransform, useSpring } from "framer-motion";
 import { Magnetic } from "@/components/magnetic";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export function Hero() {
   const { scrollY } = useScroll();
@@ -14,6 +16,8 @@ export function Hero() {
   
   const mouseX = useSpring(0, { damping: 30, stiffness: 200 });
   const mouseY = useSpring(0, { damping: 30, stiffness: 200 });
+
+  const heroCharacter = PlaceHolderImages.find(img => img.id === 'hero-character');
 
   useEffect(() => {
     const unsubscribe = scrollVelocity.on("change", (v) => {
@@ -35,75 +39,89 @@ export function Hero() {
     };
   }, [scrollVelocity, mouseX, mouseY]);
 
-  const mascotX = useTransform(mouseX, [0, 1920], [-20, 20]);
-  const mascotY = useTransform(mouseY, [0, 1080], [-20, 20]);
+  // Parallax offsets: character moves opposite to mouse
+  const charX = useTransform(mouseX, [0, 1920], [30, -30]);
+  const charY = useTransform(mouseY, [0, 1080], [15, -15]);
 
   return (
     <section className="relative min-h-screen flex flex-col items-center justify-center pt-20 overflow-hidden bg-background halftone-bg">
-      {/* Speed Lines Overlay */}
-      <div className={`speed-lines ${showSpeedLines ? 'opacity-100' : 'opacity-0'}`} />
+      {/* Cinematic Overlays */}
+      <div className="scanlines" />
+      <div className={`speed-lines-overlay transition-opacity duration-300 ${showSpeedLines ? 'opacity-100' : 'opacity-0'}`} />
 
-      {/* Cyber Orbs */}
-      <div className="absolute inset-0 z-0 opacity-20">
+      {/* Glow Orbs */}
+      <div className="absolute inset-0 z-0 opacity-30">
         <motion.div 
           animate={{
-            x: [0, 100, 0],
-            y: [0, -50, 0],
+            x: [0, 150, 0],
+            y: [0, -100, 0],
           }}
-          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-          className="absolute top-[20%] left-[20%] w-[30vw] h-[30vw] bg-cyber-cyan rounded-full blur-[120px]" 
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          className="absolute top-[15%] left-[10%] w-[40vw] h-[40vw] bg-cyber-cyan rounded-full blur-[150px]" 
         />
         <motion.div 
           animate={{
-            x: [0, -100, 0],
-            y: [0, 50, 0],
+            x: [0, -150, 0],
+            y: [0, 100, 0],
           }}
-          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-[20%] right-[20%] w-[25vw] h-[25vw] bg-cyber-pink rounded-full blur-[100px]" 
+          transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+          className="absolute bottom-[10%] right-[15%] w-[35vw] h-[35vw] bg-cyber-pink rounded-full blur-[130px]" 
         />
       </div>
 
-      <div className="container mx-auto px-6 relative z-20 text-center">
-        {/* Anime Mascot / Avatar */}
+      <div className="container mx-auto px-6 relative z-20 text-center flex flex-col items-center">
+        
+        {/* Main Character (MC) Hero Character */}
         <motion.div 
-          style={{ x: mascotX, y: mascotY }}
-          className="absolute -top-32 right-10 w-48 h-48 hidden lg:block"
+          style={{ x: charX, y: charY }}
+          animate={{ scale: [1, 1.02, 1] }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute right-0 bottom-0 w-[45vw] h-[90vh] z-10 pointer-events-none hidden lg:block opacity-80"
         >
-          <svg viewBox="0 0 200 200" className="w-full h-full">
-            <rect x="50" y="50" width="100" height="100" fill="white" stroke="black" strokeWidth="6" />
-            <circle cx="85" cy="100" r="10" fill="black" />
-            <circle cx="115" cy="100" r="10" fill="black" />
-            <motion.rect 
-              animate={{ scaleY: [1, 0.1, 1] }} 
-              transition={{ repeat: Infinity, duration: 4, repeatDelay: 2 }}
-              x="80" y="95" width="10" height="10" fill="white" 
-            />
-            <motion.rect 
-              animate={{ scaleY: [1, 0.1, 1] }} 
-              transition={{ repeat: Infinity, duration: 4, repeatDelay: 2 }}
-              x="110" y="95" width="10" height="10" fill="white" 
-            />
-            <path d="M90 130 Q100 140 110 130" stroke="black" strokeWidth="4" fill="transparent" />
-          </svg>
-          <div className="absolute -top-4 -right-4 bg-cyber-yellow text-black text-[10px] font-black px-2 py-1 border-2 border-black uppercase">
-            System: Active
-          </div>
+          {heroCharacter && (
+            <div className="relative w-full h-full">
+               <Image 
+                src={heroCharacter.imageUrl} 
+                alt={heroCharacter.description}
+                fill
+                className="object-contain object-bottom filter drop-shadow-[0_0_20px_rgba(0,255,255,0.3)]"
+                data-ai-hint={heroCharacter.imageHint}
+              />
+              {/* Floating Japanese Labels */}
+              <motion.div 
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="absolute top-1/4 -left-12 bg-black/80 border-2 border-cyber-cyan text-cyber-cyan px-2 py-4 flex flex-col items-center gap-1"
+              >
+                <span className="text-[10px] font-black [writing-mode:vertical-rl]">システム起動</span>
+                <span className="w-1 h-1 bg-cyber-cyan rounded-full animate-pulse" />
+              </motion.div>
+              <motion.div 
+                animate={{ y: [0, 10, 0] }}
+                transition={{ duration: 2.5, repeat: Infinity }}
+                className="absolute bottom-1/3 -left-4 bg-black/80 border-2 border-cyber-pink text-cyber-pink px-2 py-4 flex flex-col items-center gap-1"
+              >
+                <span className="text-[10px] font-black [writing-mode:vertical-rl]">データ同期</span>
+                <span className="w-1 h-1 bg-cyber-pink rounded-full animate-pulse" />
+              </motion.div>
+            </div>
+          )}
         </motion.div>
 
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, type: "spring", damping: 12 }}
-          className="inline-block"
+          className="inline-block relative z-20"
         >
-          <span className="text-cyber-cyan text-sm font-black tracking-[0.4em] uppercase mb-4 block cyber-text-glow">
+          <span className="text-cyber-cyan text-sm font-black tracking-[0.5em] uppercase mb-4 block cyber-text-glow">
             ピープルファースト // PEOPLEFIRST
           </span>
-          <h1 className="text-6xl md:text-9xl font-black italic tracking-tighter mb-8 text-white uppercase relative">
+          <h1 className="text-7xl md:text-9xl font-black italic tracking-tighter mb-8 text-white uppercase relative">
             Code with <br />
             <span className="text-cyber-pink pink-text-glow">Empathy.</span>
-            <div className="absolute -right-4 -top-4 text-cyber-yellow rotate-12">
-              <Zap size={64} fill="currentColor" />
+            <div className="absolute -right-8 -top-8 text-cyber-yellow rotate-12 scale-125">
+              <Zap size={64} fill="currentColor" className="filter drop-shadow-[0_0_15px_currentColor]" />
             </div>
           </h1>
         </motion.div>
@@ -112,21 +130,27 @@ export function Hero() {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
-          className="text-xl md:text-2xl text-white font-medium max-w-2xl mx-auto mb-12 leading-tight uppercase italic"
+          className="text-xl md:text-2xl text-white font-black max-w-2xl mx-auto mb-12 leading-tight uppercase italic relative z-20"
         >
-          Bespoke engineering meets soulful design. <br />
-          We prioritize human experience through technical excellence.
+          Digital Architecture: Level Up Your Presence. <br />
+          Bespoke engineering meets soulful design.
         </motion.p>
         
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-12 mb-24">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-12 mb-24 relative z-20">
           <Magnetic strength={0.4} radius={80}>
-            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-              <Button asChild size="lg" className="bg-cyber-cyan text-black border-4 border-black shadow-manga hover:shadow-manga-hover rounded-none px-12 h-20 text-xl font-black uppercase group">
+            <motion.div whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }}>
+              <Button asChild size="lg" className="relative bg-cyber-cyan text-black border-4 border-black shadow-manga hover:shadow-manga-hover rounded-none px-12 h-20 text-xl font-black uppercase group overflow-hidden">
                 <Link href="#start-project">
-                  <span className="flex items-center">
+                  <span className="flex items-center relative z-10">
                     Level Up
                     <ArrowRight className="ml-3 h-6 w-6 transition-transform group-hover:translate-x-2" />
                   </span>
+                  {/* Manga Impact Flash Effect */}
+                  <motion.div 
+                    initial={{ scale: 0, opacity: 0 }}
+                    whileHover={{ scale: 4, opacity: [0, 0.5, 0] }}
+                    className="absolute inset-0 bg-white rounded-full pointer-events-none"
+                  />
                 </Link>
               </Button>
             </motion.div>
@@ -141,30 +165,52 @@ export function Hero() {
           </Magnetic>
         </div>
 
+        {/* Japanese Accent Label near buttons */}
+        <div className="absolute bottom-10 left-10 flex flex-col items-start gap-1">
+          <span className="text-cyber-cyan font-black text-xs uppercase tracking-widest bg-black/50 px-2 py-1 border-l-4 border-cyber-cyan">アクセス許可</span>
+          <span className="text-[10px] text-white/50 font-mono">STATUS: CONNECTED</span>
+        </div>
+
+        {/* Scroll Indicator */}
+        <motion.div 
+          animate={{ y: [0, 10, 0] }}
+          transition={{ repeat: Infinity, duration: 1.5 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        >
+          <div className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center pt-2">
+            <motion.div 
+              animate={{ opacity: [1, 0] }}
+              transition={{ repeat: Infinity, duration: 1.5 }}
+              className="w-1 h-2 bg-cyber-cyan rounded-full"
+            />
+          </div>
+          <span className="text-[8px] font-black uppercase text-white/40 tracking-[0.3em]">Scroll</span>
+        </motion.div>
+
         {/* Cyber Marquee */}
-        <div className="relative w-full overflow-hidden py-10 bg-black border-y-4 border-cyber-cyan">
+        <div className="relative w-full overflow-hidden py-10 bg-black border-y-4 border-cyber-cyan z-20">
           <div className="flex whitespace-nowrap animate-marquee items-center">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="flex items-center gap-16 px-8">
                 <div className="flex items-center gap-6">
-                  <span className="text-cyber-cyan text-3xl font-black italic uppercase tracking-tighter">
+                  <span className="text-cyber-cyan text-3xl font-black italic uppercase tracking-tighter cyber-text-glow">
                     TRUSTED BY 20+ STARTUPS
                   </span>
-                  <span className="text-cyber-pink text-4xl">✦</span>
+                  <span className="text-cyber-pink text-4xl animate-pulse">✦</span>
                 </div>
                 
                 <div className="flex items-center gap-6">
                   <span className="text-white text-3xl font-black italic uppercase tracking-tighter">
                     99.9% UPTIME GUARANTEED
                   </span>
-                  <span className="text-cyber-cyan text-4xl">✦</span>
+                  <span className="text-cyber-cyan text-4xl animate-pulse">✦</span>
                 </div>
 
                 <div className="flex items-center gap-6">
-                  <span className="text-cyber-pink text-3xl font-black italic uppercase tracking-tighter">
+                  <span className="text-cyber-pink text-3xl font-black italic uppercase tracking-tighter pink-text-glow">
                     EMPATHY VISION ACTIVE
                   </span>
-                  <span className="text-white text-4xl">✦</span>
+                  <span className="text-white text-4xl animate-pulse">✦</span>
                 </div>
               </div>
             ))}
@@ -180,7 +226,10 @@ export function Hero() {
         .animate-marquee {
           display: flex;
           width: fit-content;
-          animation: marquee 20s linear infinite;
+          animation: marquee 25s linear infinite;
+        }
+        .animate-marquee:hover {
+          animation-play-state: paused;
         }
       `}</style>
     </section>
