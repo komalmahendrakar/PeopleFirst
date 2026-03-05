@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A project brief review AI agent.
@@ -26,7 +25,18 @@ const ReviewBriefOutputSchema = z.object({
 export type ReviewBriefOutput = z.infer<typeof ReviewBriefOutputSchema>;
 
 export async function reviewProjectBrief(input: ReviewBriefInput): Promise<ReviewBriefOutput> {
-  return reviewProjectBriefFlow(input);
+  // Sanitize input: ensure it's a clean string
+  const sanitizedInput = {
+    projectBrief: String(input.projectBrief || '').trim(),
+    budget: String(input.budget || '').trim(),
+  };
+  
+  try {
+    return await reviewProjectBriefFlow(sanitizedInput);
+  } catch (error: any) {
+    console.error(`AI Flow Execution Error [${error.code || 'UNKNOWN'}]:`, error.message);
+    throw error;
+  }
 }
 
 const reviewBriefPrompt = ai.definePrompt({
@@ -50,7 +60,7 @@ const reviewProjectBriefFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await reviewBriefPrompt(input);
-    if (!output) throw new Error('AI failed to review project brief.');
+    if (!output) throw new Error('AI failed to generate a structured output for the project brief.');
     return output;
   }
 );

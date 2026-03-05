@@ -1,4 +1,3 @@
-
 "use server";
 
 import { aiAssistedInquiryRouting } from "@/ai/flows/ai-assisted-inquiry-routing";
@@ -18,11 +17,12 @@ export async function submitInquiry(formData: FormData) {
       success: true,
       analysis
     };
-  } catch (error) {
-    console.error("AI Routing Error:", error);
+  } catch (error: any) {
+    // Logging specific error codes for infrastructure auditing
+    console.error(`AI Routing Error [${error.code || 'UNKNOWN'}]:`, error.message);
     return {
       success: false,
-      error: "Could not process inquiry at this time."
+      error: `Inquiry processing failed: ${error.message || "Unknown error"}`
     };
   }
 }
@@ -34,11 +34,18 @@ export async function reviewBriefAction(input: ReviewBriefInput) {
       success: true,
       review
     };
-  } catch (error) {
-    console.error("AI Review Error:", error);
+  } catch (error: any) {
+    // High-fidelity error logging for debugging API issues (403, 429, etc.)
+    console.error(`AI Review Error [${error.code || 'UNKNOWN'}]:`, error.message);
+    
+    // Provide a more descriptive error to the frontend if available
+    let userMessage = "Could not review your brief at this time.";
+    if (error.message?.includes("API key")) userMessage = "AI Authentication Error: Check API Key.";
+    if (error.code === 429) userMessage = "AI Rate limit exceeded. Please wait a moment.";
+
     return {
       success: false,
-      error: "Could not review your brief at this time."
+      error: userMessage
     };
   }
 }
