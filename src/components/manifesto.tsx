@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
 import { Quote, CheckCircle } from "lucide-react";
 
@@ -11,6 +11,11 @@ import { Quote, CheckCircle } from "lucide-react";
 export function Manifesto() {
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true, amount: 0.3 });
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const sentences = [
     "Design is not just what it looks like and feels like.",
@@ -79,13 +84,13 @@ export function Manifesto() {
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#katakana-pattern)" />
-          {/* Burst Speed Lines */}
-          {[...Array(24)].map((_, i) => (
+          {/* Burst Speed Lines - Rendered only on client to avoid hydration mismatch */}
+          {mounted && [...Array(24)].map((_, i) => (
             <line 
               key={i}
               x1="500" y1="500" 
-              x2={500 + Math.cos((i * 15) * Math.PI / 180) * 800} 
-              y2={500 + Math.sin((i * 15) * Math.PI / 180) * 800} 
+              x2={(500 + Math.cos((i * 15) * Math.PI / 180) * 800).toFixed(2)} 
+              y2={(500 + Math.sin((i * 15) * Math.PI / 180) * 800).toFixed(2)} 
               stroke="white" 
               strokeWidth="1" 
               strokeDasharray="5,15"
