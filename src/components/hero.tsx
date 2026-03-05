@@ -254,12 +254,17 @@ export function Hero() {
               className="flex whitespace-nowrap items-center py-2"
               animate={isMarqueeHovered ? { x: undefined } : { x: ["0%", "-50%"] }}
               transition={{ 
-                duration: 40, // Cinematic slow glide (2x reduction from previous)
+                duration: 80, // Cinematic slow glide (2x reduction for cinematic "drift")
                 repeat: Infinity, 
                 ease: "linear" 
               }}
+              style={{
+                // Full stop on hover via CSS if possible, but Framer state handles it
+                animationPlayState: isMarqueeHovered ? 'paused' : 'running'
+              }}
             >
-              {[...marqueeUVPs, ...marqueeUVPs, ...marqueeUVPs].map((item, i) => (
+              {/* Doubled for seamlessness at slow speeds */}
+              {[...marqueeUVPs, ...marqueeUVPs, ...marqueeUVPs, ...marqueeUVPs].map((item, i) => (
                 <div key={i} className="flex items-center gap-8 lg:gap-16 px-4 lg:px-8">
                   <div className="flex items-center gap-6 lg:gap-8">
                     <span className={cn(
@@ -267,8 +272,9 @@ export function Hero() {
                       isAnime ? "text-cyber-cyan" : "text-slate-200 not-italic font-sans text-lg"
                     )}
                     style={{
+                      // Sharper glow for better motion legibility
                       textShadow: isAnime 
-                        ? '0 0 12px rgba(0, 255, 255, 0.9), 0 0 25px rgba(0, 255, 255, 0.6), 0 0 50px rgba(0, 255, 255, 0.4)' 
+                        ? '0 0 8px rgba(0, 255, 255, 0.9), 0 0 16px rgba(0, 255, 255, 0.4)' 
                         : 'none'
                     }}>
                       {/* Bold 99.9% specifically as requested */}
