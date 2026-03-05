@@ -1,16 +1,19 @@
+
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Github, Twitter, Linkedin, ArrowUp, Check, Shield } from "lucide-react";
 import { motion } from "framer-motion";
 import { useReality } from "./reality-context";
 import { cn } from "@/lib/utils";
 
 /**
- * Cyberpunk Terminal Footer
+ * Cyberpunk Terminal Footer with Tactical Hotline
  */
 export function Footer() {
   const { isAnime } = useReality();
+  const [isHotlineHovered, setIsHotlineHovered] = useState(false);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -109,6 +112,56 @@ export function Footer() {
               <ArrowUp className="h-6 w-6 lg:h-8 lg:w-8 transition-transform group-hover:-translate-y-2" />
             </motion.button>
             <span className="text-[8px] lg:text-[10px] font-black uppercase text-white/30 tracking-[0.3em] font-mono">Return to Apex</span>
+          </div>
+        </div>
+
+        {/* Tactical Hotline Section */}
+        <div className="flex flex-col items-center md:items-end gap-2 mb-10 text-right group">
+          <motion.div 
+            className={cn(
+              "text-[10px] lg:text-xs font-black uppercase tracking-tighter italic mb-1 transition-colors duration-300",
+              isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"
+            )}
+            animate={isHotlineHovered ? { color: "#4ade80", scale: [1, 1.02, 1] } : {}}
+            transition={isHotlineHovered ? { repeat: Infinity, duration: 0.5 } : {}}
+          >
+            {isHotlineHovered ? "[ HOTLINE ACTIVE // ホットライン有効 ]" : "[ INITIATE LEVEL-UP PROTOCOL: WHY SUMMON THE ARCHITECT? ]"}
+          </motion.div>
+          
+          <div className="flex flex-col items-center md:items-end gap-1 mb-3">
+            {[
+              "RECODE YOUR REALITY",
+              "BYPASS PERFORMANCE LIMITS",
+              "HUMAN-CENTRIC SYNC"
+            ].map((point) => (
+              <span key={point} className={cn(
+                "text-[8px] font-mono uppercase tracking-[0.3em]",
+                isAnime ? "text-cyber-cyan cyber-text-glow" : "text-slate-500"
+              )}>
+                ✦ {point}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-3">
+            {isAnime && (
+              <span className="text-destructive font-black text-xs opacity-50 uppercase tracking-widest hidden sm:inline">
+                ホットライン
+              </span>
+            )}
+            <motion.a
+              href="tel:+919818339105"
+              onMouseEnter={() => setIsHotlineHovered(true)}
+              onMouseLeave={() => setIsHotlineHovered(false)}
+              whileHover={{ x: [-2, 2, -1, 1, 0] }}
+              transition={{ repeat: Infinity, duration: 0.1 }}
+              className={cn(
+                "text-3xl lg:text-4xl font-black font-mono tracking-tighter transition-all",
+                isAnime ? "text-cyber-cyan drop-shadow-[0_0_10px_rgba(0,255,255,0.8)]" : "text-white"
+              )}
+            >
+              +91 9818339105
+            </motion.a>
           </div>
         </div>
 
