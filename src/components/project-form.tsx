@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -8,13 +9,20 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { submitInquiry, reviewBriefAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, CheckCircle2, Bot, Send, Target, Zap, Terminal, Wand2, Shield } from "lucide-react";
+import { Loader2, CheckCircle2, Bot, Send, Target, Zap, Terminal, Wand2, Shield, Calendar as CalendarIcon, Check } from "lucide-react";
 import { useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useReality } from "./reality-context";
+import { format } from "date-fns";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Dialog,
   DialogContent,
@@ -82,6 +90,8 @@ export function ProjectForm() {
   
   const [message, setMessage] = useState("");
   const [showImpact, setShowImpact] = useState(false);
+  const [date, setDate] = useState<Date | undefined>();
+  const [showCheck, setShowCheck] = useState(false);
 
   const getBudgetDisplay = () => {
     const val = budget[0];
@@ -144,6 +154,8 @@ export function ProjectForm() {
     const formData = new FormData(event.currentTarget);
     formData.set("budget", budgetDisplay);
     formData.set("message", message);
+    formData.set("launchDate", date ? format(date, "yyyy-MM-dd") : "Not specified");
+    
     const res = await submitInquiry(formData);
 
     if (res.success) {
@@ -160,7 +172,7 @@ export function ProjectForm() {
         aiSummary: res.analysis?.summary || "",
         aiCategory: res.analysis?.category || "Other",
         aiOptimizedSummary: confirmedReview || "",
-        preferredLaunchDate: formData.get("launchDate") as string || "Not specified"
+        preferredLaunchDate: formData.get("launchDate") as string
       };
       const docRef = doc(db, "projectInquiries", inquiryId);
       setDocumentNonBlocking(docRef, inquiryData, { merge: true });
@@ -243,6 +255,7 @@ export function ProjectForm() {
               </div>
               <form onSubmit={handleSubmit} className={cn("relative transition-all duration-500", isAnime ? "manga-card bg-cyber-cyan p-0.5 lg:p-1 border-[6px] border-black shadow-[12px_12px_0px_0px_rgba(236,72,153,1)]" : "bg-slate-800 border border-emerald-500/10 rounded-2xl p-8")}>
                 <div className={cn("grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10", isAnime ? "bg-white border-4 border-black p-6 lg:p-10 halftone-bg" : "")}>
+                  {/* Left Column */}
                   <div className="space-y-6 lg:space-y-8">
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
@@ -284,16 +297,76 @@ export function ProjectForm() {
                       <Slider value={budget} max={currency === 'USD' ? 100 : 6} step={currency === 'USD' ? 10 : 1} onValueChange={setBudget} className="py-4" />
                     </div>
                   </div>
+
+                  {/* Right Column */}
                   <div className="space-y-8 flex flex-col h-full">
+                    {/* Target Launch Date Field */}
                     <div className="space-y-4">
+                      <div className="flex items-center gap-3">
+                        <Label className={cn("text-xl font-black uppercase italic", !isAnime && "text-white not-italic font-sans text-sm")}>
+                          {isAnime ? "Target Launch" : "Launch Timeline"}
+                        </Label>
+                        {isAnime && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-black text-destructive animate-pulse uppercase">開始日 // START DATE</span>
+                            <AnimatePresence>
+                              {showCheck && (
+                                <motion.span
+                                  initial={{ scale: 0, opacity: 0 }}
+                                  animate={{ scale: 1.2, opacity: 1 }}
+                                  exit={{ scale: 0, opacity: 0 }}
+                                  className="text-emerald-500 cyber-text-glow"
+                                >
+                                  <Check className="h-4 w-4" />
+                                </motion.span>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        )}
+                      </div>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full h-16 rounded-none justify-start text-left font-black italic text-xl px-4",
+                              isAnime 
+                                ? "border-4 border-black bg-white text-black hover:bg-cyber-yellow" 
+                                : "bg-slate-900 border-slate-700 text-white rounded-lg hover:bg-slate-800",
+                              !date && "text-muted-foreground"
+                            )}
+                          >
+                            <CalendarIcon className="mr-3 h-5 w-5" />
+                            {date ? format(date, "PPP") : (isAnime ? "SELECT TIMELINE" : "Pick a date")}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 border-4 border-black rounded-none shadow-manga" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={date}
+                            onSelect={(newDate) => {
+                              if (newDate) {
+                                setDate(newDate);
+                                setShowCheck(true);
+                                setTimeout(() => setShowCheck(false), 2000);
+                              }
+                            }}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+
+                    <div className="space-y-4 flex-grow flex flex-col">
                       <div className="flex items-center gap-3">
                         <Label className={cn("text-xl font-black uppercase italic", !isAnime && "text-white not-italic font-sans text-sm")}>
                           {isAnime ? "Mission Brief" : "Project Requirements"}
                         </Label>
                         {isAnime && <span className="text-[10px] font-black text-destructive animate-pulse uppercase">ブリーフ // BRIEF</span>}
                       </div>
-                      <Textarea value={message} onChange={(e) => setMessage(e.target.value)} required rows={5} className={cn("flex-grow rounded-none", isAnime ? "border-4 border-black bg-white text-black font-bold italic text-xl focus:bg-cyber-yellow" : "bg-slate-900 border-slate-700 text-white rounded-lg")} />
+                      <Textarea value={message} onChange={(e) => setMessage(e.target.value)} required rows={5} className={cn("flex-grow rounded-none min-h-[150px]", isAnime ? "border-4 border-black bg-white text-black font-bold italic text-xl focus:bg-cyber-yellow" : "bg-slate-900 border-slate-700 text-white rounded-lg")} />
                     </div>
+
                     <div className="col-span-full pt-4">
                       <Button type="submit" disabled={loading} className={cn("w-full h-16 lg:h-24 text-xl lg:text-3xl font-black italic uppercase transition-all rounded-none font-industrial relative overflow-hidden", isAnime ? "bg-cyber-pink text-white border-[6px] border-black shadow-manga hover:shadow-manga-hover animate-glitch" : "bg-emerald-600 text-white font-sans not-italic hover:bg-emerald-500")}>
                         <span className="relative z-10 flex items-center justify-center gap-4">
