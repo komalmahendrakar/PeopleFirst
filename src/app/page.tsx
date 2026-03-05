@@ -5,6 +5,7 @@ import { ProjectForm } from "@/components/project-form";
 import { Toaster } from "@/components/ui/toaster";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { SecurityAudit } from "@/components/security-audit";
+import { Manifesto } from "@/components/manifesto";
 import { Github, Twitter, Linkedin } from "lucide-react";
 import { Metadata } from "next";
 
@@ -48,13 +49,7 @@ export default function Home() {
         <Hero />
         <Services />
         
-        <section className="py-32 border-y border-primary/10 relative overflow-hidden bg-slate-950/50">
-          <div className="container mx-auto px-6 text-center relative z-10">
-            <blockquote className="text-3xl md:text-5xl italic font-serif text-muted-foreground max-w-5xl mx-auto leading-tight">
-              "Design is not just what it looks like and feels like. Design is how it works... and who it works for."
-            </blockquote>
-          </div>
-        </section>
+        <Manifesto />
 
         <ProjectForm />
 
