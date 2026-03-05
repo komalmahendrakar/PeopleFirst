@@ -9,57 +9,70 @@ import { motion, useScroll, useVelocity, useTransform, useSpring, AnimatePresenc
 import { Magnetic } from "@/components/magnetic";
 
 /**
- * 8-Bit Pixel Bot Component
- * Patrols the top edge of the marquee, jumps, and reacts to hover.
+ * 8-Bit Guardian Bot V2
+ * A massive, sentient NPC that patrols the marquee with mechanical stepping, 
+ * sentient observation, and high-altitude jumps.
  */
 const PixelBot = ({ isMarqueeHovered }: { isMarqueeHovered: boolean }) => {
   return (
     <motion.div
-      className="absolute -top-10 left-0 z-50 pointer-events-none"
-      initial={{ x: "0vw" }}
+      className="absolute -top-[68px] left-0 z-50 pointer-events-none"
+      initial={{ x: "2vw" }}
       animate={!isMarqueeHovered ? {
-        x: ["2vw", "92vw", "2vw"],
+        x: ["2vw", "88vw", "2vw"],
       } : {}}
       transition={{
-        x: { duration: 15, repeat: Infinity, ease: "linear" },
+        x: { duration: 40, repeat: Infinity, ease: "linear" }, // Slower, massive patrol speed
       }}
     >
       <motion.div
         animate={!isMarqueeHovered ? {
-          y: [0, -50, 0, 0],
-          scaleY: [1, 1.2, 0.7, 1],
-          scaleX: [1, 0.8, 1.1, 1],
+          // 10s NPC Behavior Loop: Walk (4s) -> Observe (3s) -> Jump (3s)
+          y: [0, -4, 0, -4, 0, 0, 0, -140, 0, 0],
+          rotate: [0, -5, 5, -5, 5, 0, 0, 0, 0, 0],
+          scaleY: [1, 1, 1, 1, 1, 1, 1, 1.3, 0.6, 1],
+          scaleX: [1, 1, 1, 1, 1, 1, 1, 0.8, 1.2, 1],
         } : {
-          rotate: [0, -10, 10, -10, 0],
-          scale: 1.3,
+          // Sentient Wave on cursor proximity
+          rotate: [0, -8, 8, -8, 0],
+          scale: 1.1,
           y: -10
         }}
         transition={!isMarqueeHovered ? {
-          y: { duration: 3, repeat: Infinity, ease: "easeInOut", times: [0, 0.4, 0.5, 1] },
-          scaleY: { duration: 3, repeat: Infinity, times: [0, 0.4, 0.5, 0.6] },
-          scaleX: { duration: 3, repeat: Infinity, times: [0, 0.4, 0.5, 0.6] }
+          duration: 10,
+          repeat: Infinity,
+          ease: "easeInOut",
+          times: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 0.85, 0.92, 1]
         } : {
-          rotate: { duration: 0.4, repeat: Infinity },
+          rotate: { duration: 0.6, repeat: Infinity },
           scale: { type: "spring", stiffness: 300 }
         }}
         className="flex flex-col items-center"
       >
-        {/* Pixel Bot SVG */}
-        <svg width="32" height="32" viewBox="0 0 32 32" className="filter drop-shadow-[0_0_12px_#00ffff]">
-          {/* Body */}
-          <rect x="8" y="8" width="16" height="16" fill="black" stroke="#00ffff" strokeWidth="2" />
-          {/* Eyes */}
-          <rect x="11" y="13" width="3" height="3" fill="#00ffff" />
-          <rect x="18" y="13" width="3" height="3" fill="#00ffff" />
-          {/* Antenna */}
-          <rect x="15" y="4" width="2" height="4" fill="#ff00ff" />
-          <rect x="14" y="2" width="4" height="2" fill="#ff00ff" />
-          {/* Feet */}
-          <rect x="10" y="24" width="4" height="2" fill="#00ffff" />
-          <rect x="18" y="24" width="4" height="2" fill="#00ffff" />
+        {/* Pixel Bot SVG - Scaled 3x (64px viewport) */}
+        <svg width="64" height="64" viewBox="0 0 32 32" className="filter drop-shadow-[0_0_20px_rgba(0,255,255,1)]">
+          {/* Main Chassis */}
+          <rect x="6" y="8" width="20" height="18" fill="black" stroke="#00ffff" strokeWidth="2.5" />
+          {/* Sentient Optics with Pulse */}
+          <motion.rect 
+            x="10" y="13" width="4" height="4" fill="#00ffff"
+            animate={!isMarqueeHovered ? { opacity: [1, 0.4, 1] } : {}}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.rect 
+            x="18" y="13" width="4" height="4" fill="#00ffff"
+            animate={!isMarqueeHovered ? { opacity: [1, 0.4, 1] } : {}}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
+          />
+          {/* Tactical Antenna */}
+          <rect x="15" y="2" width="2" height="6" fill="#ff00ff" />
+          <rect x="13" y="1" width="6" height="2" fill="#ff00ff" />
+          {/* Mechanical Steppers */}
+          <rect x="8" y="26" width="6" height="3" fill="#00ffff" />
+          <rect x="18" y="26" width="6" height="3" fill="#00ffff" />
         </svg>
-        <div className="mt-1 bg-cyber-cyan/20 px-1 text-[6px] font-black text-cyber-cyan border border-cyber-cyan/50 uppercase tracking-tighter">
-          Bot.v1
+        <div className="mt-2 bg-cyber-cyan/30 px-3 py-0.5 text-[8px] font-black text-cyber-cyan border-2 border-black uppercase tracking-tighter backdrop-blur-md shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          GUARDIAN_NPC_V2
         </div>
       </motion.div>
     </motion.div>
@@ -237,7 +250,7 @@ export function Hero() {
           onMouseEnter={() => setIsMarqueeHovered(true)}
           onMouseLeave={() => setIsMarqueeHovered(false)}
         >
-          {/* 8-Bit Bot Balancing on the Edge */}
+          {/* Guardian NPC Balancing on the Edge */}
           <PixelBot isMarqueeHovered={isMarqueeHovered} />
 
           <div className="flex whitespace-nowrap animate-marquee items-center backdrop-blur-sm bg-white/5">
@@ -286,7 +299,7 @@ export function Hero() {
         .animate-marquee {
           display: flex;
           width: fit-content;
-          animation: marquee 25s linear infinite;
+          animation: marquee 30s linear infinite;
         }
         .group:hover .animate-marquee {
           animation-play-state: paused;
