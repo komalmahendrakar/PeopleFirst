@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 273 45% 53%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 189 94% 43%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 189 94% 43%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 189 94% 43%;
-    --radius: 0.75rem;
+    --background: 220 10% 5%;
+    --foreground: 0 0% 100%;
+    --card: 220 10% 10%;
+    --card-foreground: 0 0% 100%;
+    --popover: 220 10% 5%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 180 100% 50%;
+    --primary-foreground: 220 10% 5%;
+    --secondary: 320 100% 60%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 10% 15%;
+    --muted-foreground: 220 10% 60%;
+    --accent: 180 100% 50%;
+    --accent-foreground: 220 10% 5%;
+    --destructive: 0 100% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 0%;
+    --input: 220 10% 15%;
+    --ring: 180 100% 50%;
+    --radius: 0px;
   }
 }
 
@@ -32,37 +32,63 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body overflow-x-hidden;
+    @apply bg-background text-foreground font-body overflow-x-hidden antialiased;
   }
 }
 
-@keyframes reveal {
-  0% {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
+.halftone-bg {
+  background-image: radial-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 0);
+  background-size: 20px 20px;
 }
 
-.animate-reveal {
-  display: inline-block;
-  overflow: hidden;
+.manga-card {
+  @apply border-4 border-black shadow-manga transition-all duration-200;
 }
 
-/* Smooth Scrolling */
+.manga-card:hover {
+  @apply -translate-x-1 -translate-y-1 shadow-manga-hover;
+}
+
+.cyber-text-glow {
+  text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+}
+
+.pink-text-glow {
+  text-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
+}
+
+.speed-lines {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 49.5%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 50.5%
+  );
+  transition: opacity 0.1s;
+}
+
+/* Custom scrollbar for manga feel */
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-background border-l-4 border-black;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-cyber-cyan border-4 border-black;
+}
+
 html {
   scroll-behavior: smooth;
-}
-
-/* Glassmorphism utility */
-.glass {
-  @apply bg-background/30 backdrop-blur-md border border-white/10;
-}
-
-/* Custom selection color */
-::selection {
-  @apply bg-accent/30 text-accent;
 }

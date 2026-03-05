@@ -10,13 +10,19 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['PT Sans', 'sans-serif'],
-        headline: ['PT Sans', 'sans-serif'],
+        body: ['var(--font-space-grotesk)', 'sans-serif'],
+        headline: ['var(--font-space-grotesk)', 'sans-serif'],
+        industrial: ['var(--font-space-grotesk)', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        cyber: {
+          cyan: '#00ffff',
+          pink: '#ff00ff',
+          yellow: '#f0f000',
+        },
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
@@ -49,6 +55,11 @@ export default {
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
       },
+      boxShadow: {
+        'manga': '8px 8px 0px 0px rgba(0,0,0,1)',
+        'manga-hover': '12px 12px 0px 0px rgba(0,0,0,1)',
+        'cyber-glow': '0 0 15px rgba(0, 255, 255, 0.5)',
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
@@ -71,10 +82,15 @@ export default {
             height: '0',
           },
         },
+        'blink': {
+          '0%, 100%': { transform: 'scaleY(1)' },
+          '50%': { transform: 'scaleY(0.1)' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'blink': 'blink 0.15s ease-in-out infinite alternate',
       },
     },
   },

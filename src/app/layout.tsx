@@ -1,50 +1,39 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { CursorGlow } from '@/components/cursor-glow';
-import { PT_Sans } from 'next/font/google';
+import { Space_Grotesk } from 'next/font/google';
 
-const ptSans = PT_Sans({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-pt-sans',
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-space-grotesk',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://peoplefirst.studio'),
   title: {
-    default: 'PeopleFirst | Human-Centric Web Development',
+    default: 'PeopleFirst | Cyber-Empathy Studio',
     template: '%s | PeopleFirst Studio',
   },
-  description: 'Code with Empathy. PeopleFirst is a web development agency specializing in AI integration, UX audits, and high-performance web applications that prioritize people over pixels.',
-  keywords: ['Web Development', 'AI Integration', 'UX Audit', 'Human-Centric Design', 'Next.js Agency'],
+  description: 'Digital Architecture: Level Up Your Presence. Bespoke engineering meets Cyberpunk design at PeopleFirst.',
+  keywords: ['Web Development', 'AI Integration', 'UX Audit', 'Cyberpunk Design', 'Next.js Agency'],
   authors: [{ name: 'PeopleFirst Studio' }],
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: 'https://peoplefirst.studio',
     siteName: 'PeopleFirst Studio',
-    title: 'PeopleFirst | Human-Centric Web Development',
-    description: 'Code with Empathy. Bespoke engineering meets soulful design.',
+    title: 'PeopleFirst | Cyber-Empathy Studio',
+    description: 'Digital Architecture: Level Up Your Presence.',
     images: [
       {
-        url: 'https://picsum.photos/seed/peoplefirst-og/1200/630',
+        url: 'https://picsum.photos/seed/cyber-og/1200/630',
         width: 1200,
         height: 630,
-        alt: 'PeopleFirst Studio - Human-Centric Web Development',
+        alt: 'PeopleFirst Studio - Cyber-Empathy Studio',
       },
     ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'PeopleFirst | Human-Centric Web Development',
-    description: 'Bespoke engineering meets soulful design.',
-    images: ['https://picsum.photos/seed/peoplefirst-og/1200/630'],
-  },
-  robots: {
-    index: true,
-    follow: true,
   },
 };
 
@@ -54,10 +43,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${ptSans.variable}`}>
-      <body className="font-body antialiased bg-background text-foreground selection:bg-accent/30 selection:text-accent">
+    <html lang="en" className={`dark ${spaceGrotesk.variable}`}>
+      <body className="font-body antialiased bg-background text-foreground selection:bg-cyber-cyan selection:text-black">
         <FirebaseClientProvider>
-          <CursorGlow />
           {children}
         </FirebaseClientProvider>
       </body>
