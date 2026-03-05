@@ -284,29 +284,31 @@ export function ProjectForm() {
                         </div>
                       </div>
 
-                      <div className="space-y-8">
-                        <div className="flex justify-between items-end">
-                          <div className="flex items-center gap-3">
+                      <div className="space-y-8 relative w-full px-4 overflow-hidden">
+                        <div className="flex flex-col items-center gap-4">
+                          <div className="flex items-center gap-3 self-start">
                             <Label className="text-xl font-black uppercase italic text-black">Credits / Budget</Label>
                             <span className="text-xs font-black text-destructive animate-pulse cyber-text-glow">予算 // BUDGET</span>
                           </div>
-                          <motion.span 
-                            animate={{ 
-                              scale: budget[0] / 20 + 0.8,
-                              rotate: budget[0] > 30 ? [0, -2, 2, 0] : 0
-                            }}
-                            transition={{ type: "spring", stiffness: 300 }}
-                            className="text-5xl font-black text-cyber-pink italic font-industrial"
-                          >
-                            {budgetDisplay}
-                          </motion.span>
+                          <div className="relative z-30 w-full text-center">
+                            <motion.span 
+                              animate={{ 
+                                scale: Math.min(1.2, (budget[0] / 50) + 0.8),
+                                rotate: budget[0] > 40 ? [0, -1, 1, 0] : 0
+                              }}
+                              transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                              className="inline-block text-4xl md:text-6xl font-black text-cyber-pink italic font-industrial uppercase drop-shadow-[0_0_15px_rgba(255,0,255,0.6)] leading-none"
+                            >
+                              {budgetDisplay}
+                            </motion.span>
+                          </div>
                         </div>
                         <Slider
                           defaultValue={[10]}
                           max={50}
                           step={5}
                           onValueChange={setBudget}
-                          className="py-6 cursor-pointer"
+                          className="py-6 cursor-pointer relative z-30"
                         />
                       </div>
 
