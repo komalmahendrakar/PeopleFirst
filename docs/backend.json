@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "ProjectInquiry": {
@@ -38,6 +39,10 @@
         "aiSummary": {
           "type": "string",
           "description": "An AI-generated summary of the project brief to provide quick insights."
+        },
+        "aiOptimizedSummary": {
+          "type": "string",
+          "description": "A professional interpretation of the project brief, confirmed by the user."
         },
         "aiCategory": {
           "type": "string",

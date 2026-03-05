@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -15,7 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldAlert, Users, Info, Calendar } from "lucide-react";
+import { ShieldAlert, Users, Info, Calendar, Bot } from "lucide-react";
 import { format } from "date-fns";
 import {
   Tooltip,
@@ -156,16 +157,20 @@ export default function AdminDashboard() {
                                     <p className="font-bold text-accent text-sm uppercase tracking-widest">Project Brief</p>
                                     <p className="text-sm mt-2 leading-relaxed">{inquiry.projectBrief}</p>
                                   </div>
+                                  {inquiry.aiOptimizedSummary && (
+                                    <div className="bg-primary/10 p-3 rounded-lg border border-primary/20">
+                                      <p className="font-bold text-primary text-[10px] uppercase tracking-widest flex items-center gap-1.5 mb-1">
+                                        <Bot className="h-3 w-3" /> User Confirmed AI Summary
+                                      </p>
+                                      <p className="text-xs whitespace-pre-wrap leading-relaxed">{inquiry.aiOptimizedSummary}</p>
+                                    </div>
+                                  )}
                                   {inquiry.preferredLaunchDate && inquiry.preferredLaunchDate !== "Not specified" && (
                                     <div className="flex items-center gap-2 text-primary font-medium">
                                       <Calendar className="h-4 w-4" />
-                                      <span className="text-xs">Launch: {format(new Date(inquiry.preferredLaunchDate), "MMMM d, yyyy")}</span>
+                                      <span className="text-xs">Launch: {inquiry.preferredLaunchDate}</span>
                                     </div>
                                   )}
-                                  <div className="pt-2">
-                                    <p className="font-bold text-primary text-xs uppercase tracking-widest">AI Summary</p>
-                                    <p className="text-xs italic mt-1 text-muted-foreground">{inquiry.aiSummary}</p>
-                                  </div>
                                 </div>
                               </TooltipContent>
                             </Tooltip>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -6,31 +7,74 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { submitInquiry } from "@/app/actions";
+import { submitInquiry, reviewBriefAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, CheckCircle2, Bot, Sparkles, Send, Calendar as CalendarIcon } from "lucide-react";
+import { Loader2, CheckCircle2, Bot, Sparkles, Send, Calendar as CalendarIcon, Wand2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useFirestore } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { motion, AnimatePresence } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 export function ProjectForm() {
   const { toast } = useToast();
   const db = useFirestore();
   const [loading, setLoading] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [aiResult, setAiResult] = useState<any>(null);
+  const [aiReview, setAiReview] = useState<any>(null);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [confirmedReview, setConfirmedReview] = useState<string | null>(null);
   const [budget, setBudget] = useState([10]);
+  const [message, setMessage] = useState("");
+
+  const budgetDisplay = `$${budget[0]}k - ${budget[0] >= 50 ? '50k+' : budget[0] + 10 + 'k'}`;
+
+  async function handleReviewWithAI() {
+    if (!message.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Brief is empty",
+        description: "Please tell us a bit about your project before reviewing with AI.",
+      });
+      return;
+    }
+
+    setReviewing(true);
+    const res = await reviewBriefAction({
+      projectBrief: message,
+      budget: budgetDisplay
+    });
+
+    if (res.success) {
+      setAiReview(res.review);
+      setIsReviewModalOpen(true);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Review Failed",
+        description: "We couldn't process your brief right now. Feel free to submit directly.",
+      });
+    }
+    setReviewing(false);
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     const formData = new FormData(event.currentTarget);
-    const budgetDisplay = `$${budget[0]}k - ${budget[0] >= 50 ? '50k+' : budget[0] + 10 + 'k'}`;
-    
     formData.set("budget", budgetDisplay);
+    formData.set("message", message);
 
     const res = await submitInquiry(formData);
 
@@ -41,11 +85,12 @@ export function ProjectForm() {
         inquirerName: formData.get("name") as string,
         companyName: formData.get("company") as string,
         budget: budgetDisplay,
-        projectBrief: formData.get("message") as string,
+        projectBrief: message,
         submittedAt: new Date().toISOString(),
         status: "New",
         aiSummary: res.analysis?.summary || "",
         aiCategory: res.analysis?.category || "Other",
+        aiOptimizedSummary: confirmedReview || "",
         preferredLaunchDate: formData.get("launchDate") as string || "Not specified"
       };
 
@@ -121,7 +166,7 @@ export function ProjectForm() {
         )}
 
         <Button 
-          onClick={() => { setSubmitted(false); setAiResult(null); }} 
+          onClick={() => { setSubmitted(false); setAiResult(null); setConfirmedReview(null); setMessage(""); }} 
           variant="ghost" 
           className="text-accent hover:text-accent hover:bg-accent/10 rounded-full px-8"
         >
@@ -182,7 +227,7 @@ export function ProjectForm() {
                   <div className="space-y-6">
                     <div className="flex justify-between items-end">
                       <Label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Estimated Budget</Label>
-                      <span className="text-2xl font-bold text-accent">${budget[0]}k - {budget[0] >= 50 ? '50k+' : `$${budget[0] + 10}k`}</span>
+                      <span className="text-2xl font-bold text-accent">{budgetDisplay}</span>
                     </div>
                     <Slider
                       defaultValue={[10]}
@@ -216,14 +261,34 @@ export function ProjectForm() {
                   </AnimatePresence>
 
                   <div className="space-y-3">
-                    <Label htmlFor="message" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Project Brief</Label>
+                    <div className="flex justify-between items-center">
+                      <Label htmlFor="message" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Project Brief</Label>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleReviewWithAI}
+                        disabled={reviewing || !message.trim()}
+                        className="text-accent hover:text-accent hover:bg-accent/10 gap-2 h-8"
+                      >
+                        {reviewing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Wand2 className="h-3 w-3" />}
+                        Review with AI
+                      </Button>
+                    </div>
                     <Textarea
                       id="message"
                       name="message"
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
                       placeholder="Tell us about your goals..."
                       required
                       className="min-h-[180px] bg-slate-900/50 border-white/10 focus:border-accent text-lg rounded-xl"
                     />
+                    {confirmedReview && (
+                      <p className="text-[10px] text-accent font-medium flex items-center gap-1">
+                        <CheckCircle2 className="h-3 w-3" /> AI Summary Optimized
+                      </p>
+                    )}
                   </div>
 
                   <Button
@@ -240,6 +305,64 @@ export function ProjectForm() {
           )}
         </AnimatePresence>
       </div>
+
+      <Dialog open={isReviewModalOpen} onOpenChange={setIsReviewModalOpen}>
+        <DialogContent className="bg-slate-900/80 backdrop-blur-2xl border-white/10 max-w-2xl text-foreground">
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-bold flex items-center gap-3">
+              <Bot className="text-accent h-8 w-8" />
+              Senior PM Analysis
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground text-lg">
+              Here is how we've interpreted your vision into our professional pillars.
+            </DialogDescription>
+          </DialogHeader>
+
+          {aiReview && (
+            <div className="space-y-6 my-6">
+              <div className="grid gap-4">
+                <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
+                  <h4 className="text-accent font-bold uppercase text-xs tracking-widest mb-2">Core Objective</h4>
+                  <p className="text-sm leading-relaxed">{aiReview.coreObjective}</p>
+                </div>
+                <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
+                  <h4 className="text-accent font-bold uppercase text-xs tracking-widest mb-2">Technical Requirements</h4>
+                  <p className="text-sm leading-relaxed">{aiReview.technicalRequirements}</p>
+                </div>
+                <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
+                  <h4 className="text-accent font-bold uppercase text-xs tracking-widest mb-2">Value Proposition</h4>
+                  <p className="text-sm leading-relaxed">{aiReview.valueProposition}</p>
+                </div>
+              </div>
+              <p className="text-center italic text-primary font-medium">{aiReview.confirmationQuestion}</p>
+            </div>
+          )}
+
+          <DialogFooter className="flex flex-col sm:flex-row gap-4">
+            <Button 
+              variant="outline" 
+              onClick={() => setIsReviewModalOpen(false)}
+              className="rounded-full border-white/10 hover:bg-white/5"
+            >
+              Edit Brief
+            </Button>
+            <Button 
+              onClick={() => {
+                const optimized = `OBJECTIVE: ${aiReview.coreObjective}\nTECH: ${aiReview.technicalRequirements}\nVALUE: ${aiReview.valueProposition}`;
+                setConfirmedReview(optimized);
+                setIsReviewModalOpen(false);
+                toast({
+                  title: "Analysis Confirmed",
+                  description: "Your brief will be submitted with this professional interpretation.",
+                });
+              }}
+              className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-full"
+            >
+              Confirm & Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
