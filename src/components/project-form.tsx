@@ -83,18 +83,23 @@ export function ProjectForm() {
   const [message, setMessage] = useState("");
   const [showImpact, setShowImpact] = useState(false);
 
-  // Dynamic budget display logic
+  // Dynamic budget display logic with specific step mapping
   const getBudgetDisplay = () => {
+    const val = budget[0];
     if (currency === 'USD') {
-      const val = budget[0];
-      const symbol = '$';
-      const range = val >= 100 ? '100k+' : `${val}k - ${val + 10}k`;
-      return `${symbol}${range}`;
+      return val >= 100 ? '$100k+' : `$${val}k - $${val + 10}k`;
     } else {
-      const val = budget[0];
-      const symbol = '₹';
-      const range = val >= 50 ? '50L+' : `${val}L - ${val + 5}L`;
-      return `${symbol}${range}`;
+      // Step-by-Step INR Logic
+      const inrSteps = [
+        '₹0 - 50K',
+        '₹50K - 1L',
+        '₹1L - 3L',
+        '₹3L - 5L',
+        '₹5L - 10L',
+        '₹10L - 20L',
+        '₹20L+'
+      ];
+      return inrSteps[Math.min(val, inrSteps.length - 1)];
     }
   };
 
@@ -103,16 +108,38 @@ export function ProjectForm() {
   const handleCurrencyToggle = (newCurrency: Currency) => {
     if (currency === newCurrency) return;
     
-    // Trigger system change visuals
     setIsGlitched(true);
     setFlashKatakana(true);
     setCurrency(newCurrency);
     
-    // Reset budget slider to reasonable defaults for the currency
-    setBudget([newCurrency === 'USD' ? 10 : 5]);
+    // Reset budget slider to the start of the steps
+    setBudget([0]);
     
     setTimeout(() => setIsGlitched(false), 200);
     setTimeout(() => setFlashKatakana(false), 800);
+  };
+
+  /**
+   * Renders the budget text with professional typographic hierarchy.
+   * Symbols and units (K/L) are smaller than numbers.
+   */
+  const renderBudgetWithHierarchy = (text: string) => {
+    return (
+      <span className="inline-flex items-center justify-center font-industrial tabular-nums">
+        {text.split('').map((char, i) => {
+          if (char === '₹' || char === '$') {
+            return <span key={i} className="text-[0.5em] align-top mt-2 md:mt-4 mr-1">{char}</span>;
+          }
+          if (char === 'K' || char === 'L' || char === '+') {
+            return <span key={i} className="text-[0.6em] ml-0.5">{char}</span>;
+          }
+          if (char === ' ' || char === '-') {
+            return <span key={i} className="mx-1 opacity-50">{char}</span>;
+          }
+          return <span key={i}>{char}</span>;
+        })}
+      </span>
+    );
   };
 
   async function handleReviewWithAI() {
@@ -298,7 +325,7 @@ export function ProjectForm() {
                           <div className="space-y-3 lg:space-y-4">
                             <div className="flex items-center gap-2 lg:gap-3">
                               <Label htmlFor="name" className="text-lg lg:text-xl font-black uppercase italic text-black">Operator Name</Label>
-                              <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">名前 // NAME</span>
+                              <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow uppercase">名前 // NAME</span>
                             </div>
                             <Input 
                               id="name" 
@@ -312,7 +339,7 @@ export function ProjectForm() {
                           <div className="space-y-3 lg:space-y-4">
                             <div className="flex items-center gap-2 lg:gap-3">
                               <Label htmlFor="company" className="text-lg lg:text-xl font-black uppercase italic text-black">Guild / Company</Label>
-                              <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">ギルド // GUILD</span>
+                              <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow uppercase">ギルド // GUILD</span>
                             </div>
                             <Input 
                               id="company" 
@@ -323,14 +350,14 @@ export function ProjectForm() {
                             />
                           </div>
 
-                          <div className="space-y-5 lg:space-y-6 relative w-full px-2 overflow-hidden">
+                          <div className="space-y-5 lg:space-y-6 relative w-full px-2">
                             <div className="flex flex-col items-center gap-3 lg:gap-4">
                               <div className="flex justify-between items-center w-full">
                                 <div className="flex items-center gap-2 lg:gap-3">
                                   <Label className="text-lg lg:text-xl font-black uppercase italic text-black">Credits / Budget</Label>
                                   <span className={cn(
-                                    "text-[8px] lg:text-[10px] font-black text-destructive uppercase tracking-widest transition-all",
-                                    flashKatakana ? "animate-glitch cyber-text-glow text-cyber-cyan" : "animate-pulse"
+                                    "text-[8px] lg:text-[10px] font-black text-destructive uppercase tracking-widest transition-all cyber-text-glow",
+                                    flashKatakana ? "animate-glitch text-cyber-cyan" : "animate-pulse"
                                   )}>
                                     {flashKatakana ? "通貨 // CURRENCY" : "予算 // BUDGET"}
                                   </span>
@@ -356,27 +383,35 @@ export function ProjectForm() {
                                 </div>
                               </div>
                               
-                              <div className="relative z-30 w-full text-center">
-                                <motion.span 
+                              {/* Budget Display with Typographic Hierarchy & Glow */}
+                              <div className="relative z-30 w-full text-center h-16 lg:h-24 flex items-center justify-center overflow-hidden">
+                                <motion.div 
                                   animate={isGlitched ? { 
-                                    x: [-2, 2, -2, 0],
-                                    scale: [1, 1.1, 0.9, 1],
-                                    filter: ["hue-rotate(0deg)", "hue-rotate(90deg)", "hue-rotate(0deg)"]
+                                    x: [-3, 3, -3, 0],
+                                    filter: [
+                                      "drop-shadow(0 0 5px #ff00ff) hue-rotate(90deg)", 
+                                      "drop-shadow(0 0 15px #ff00ff) hue-rotate(-90deg)", 
+                                      "drop-shadow(0 0 10px #ff00ff) hue-rotate(0deg)"
+                                    ]
                                   } : { 
-                                    scale: Math.min(1.1, (budget[0] / (currency === 'USD' ? 100 : 50)) + 0.9),
-                                    rotate: budget[0] > (currency === 'USD' ? 80 : 40) ? [0, -1, 1, 0] : 0
+                                    scale: currency === 'USD' 
+                                      ? Math.min(1.1, (budget[0] / 100) + 0.9)
+                                      : 1 // Fixed scale for discrete INR steps
                                   }}
                                   transition={isGlitched ? { duration: 0.2 } : { type: "spring", stiffness: 300, damping: 20 }}
-                                  className="inline-block text-2xl lg:text-[clamp(1.5rem,4vw,3.5rem)] font-black text-cyber-pink italic font-industrial uppercase drop-shadow-[0_0_12px_rgba(255,0,255,0.6)] leading-none"
+                                  style={{ 
+                                    filter: 'drop-shadow(0 0 5px #ff00ff) drop-shadow(0 0 15px #ff00ff) drop-shadow(0 0 10px rgba(255, 0, 255, 0.5))' 
+                                  }}
+                                  className="inline-block text-4xl lg:text-[clamp(2.5rem,5vw,5rem)] font-black text-cyber-pink italic uppercase leading-none whitespace-nowrap"
                                 >
-                                  {budgetDisplay}
-                                </motion.span>
+                                  {renderBudgetWithHierarchy(budgetDisplay)}
+                                </motion.div>
                               </div>
                             </div>
                             <Slider
                               value={budget}
-                              max={currency === 'USD' ? 100 : 50}
-                              step={5}
+                              max={currency === 'USD' ? 100 : 6}
+                              step={currency === 'USD' ? 10 : 1}
                               onValueChange={setBudget}
                               className="py-4 cursor-pointer relative z-30"
                             />
@@ -386,7 +421,7 @@ export function ProjectForm() {
                         {/* Right Column */}
                         <div className="space-y-6 lg:space-y-8 flex flex-col h-full">
                           <AnimatePresence>
-                            {budget[0] >= (currency === 'USD' ? 20 : 10) && (
+                            {(currency === 'USD' ? budget[0] >= 20 : budget[0] >= 2) && (
                               <motion.div
                                 initial={{ height: 0, opacity: 0 }}
                                 animate={{ height: "auto", opacity: 1 }}
@@ -397,7 +432,7 @@ export function ProjectForm() {
                                     <Target className="h-4 w-4 lg:h-5 lg:w-5 text-cyber-pink" />
                                     Target Launch Date
                                   </Label>
-                                  <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">期限 // DEADLINE</span>
+                                  <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow uppercase">期限 // DEADLINE</span>
                                 </div>
                                 <Input 
                                   id="launchDate" 
@@ -413,7 +448,7 @@ export function ProjectForm() {
                             <div className="flex justify-between items-center">
                               <div className="flex items-center gap-2 lg:gap-3">
                                 <Label htmlFor="message" className="text-lg lg:text-xl font-black uppercase italic text-black">Mission Brief</Label>
-                                <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow">ブリーフ // BRIEF</span>
+                                <span className="text-[8px] lg:text-[10px] font-black text-destructive animate-pulse cyber-text-glow uppercase">ブリーフ // BRIEF</span>
                               </div>
                               <Button
                                 type="button"
@@ -432,7 +467,7 @@ export function ProjectForm() {
                               onChange={(e) => setMessage(e.target.value)}
                               placeholder="DEFINE_OBJECTIVES_OPERATOR..."
                               required
-                              rows={4}
+                              rows={5}
                               className="flex-grow border-2 lg:border-4 border-black rounded-none bg-white text-black font-bold italic text-lg lg:text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/10 min-h-[120px] lg:min-h-[160px]"
                             />
                             {confirmedReview && (
