@@ -37,11 +37,15 @@
         },
         "aiSummary": {
           "type": "string",
-          "description": "An AI-generated summary of the project brief to provide quick insights. (Optional)"
+          "description": "An AI-generated summary of the project brief to provide quick insights."
         },
         "aiCategory": {
           "type": "string",
-          "description": "An AI-assigned category for the project inquiry (e.g., 'Web Development', 'AI Integration', 'UX Audit') to facilitate routing. (Optional)"
+          "description": "An AI-assigned category for the project inquiry."
+        },
+        "preferredLaunchDate": {
+          "type": "string",
+          "description": "The client's preferred launch date for the project."
         }
       },
       "required": [
@@ -70,7 +74,7 @@
           "schema": {
             "$ref": "#/backend/entities/ProjectInquiry"
           },
-          "description": "Stores project inquiries submitted by potential clients through the 'Start Project' form. Documents are publicly writable (anyone can submit) but strictly readable and listable only by authenticated administrators. No denormalized authorization fields are included in this document as admin access is determined globally via the `roles_admin` collection.",
+          "description": "Stores project inquiries. Documents are publicly writable to allow submissions but access for reading, listing, and management is restricted to users with the 'admin: true' custom claim in their authentication token.",
           "params": [
             {
               "name": "inquiryId",
@@ -84,18 +88,20 @@
         "definition": {
           "entityName": "AdminRole",
           "schema": {
-            "$ref": "#/backend/entities/AdminRole"
+            "type": "object",
+            "properties": {
+              "isAdmin": { "type": "boolean" }
+            }
           },
-          "description": "This collection defines users who have administrator privileges. The mere existence of a document at `/roles_admin/{userId}` signifies that the `{userId}` is an administrator. This is crucial for Database Access Control (DBAC) and is used by security rules to grant access to sensitive data (e.g., `projectInquiries`). No specific schema is explicitly provided in the context for this, but a minimal document (e.g., `{ 'isAdmin': true }`) is assumed to exist. This collection should have very strict write access, typically only by backend processes.",
+          "description": "A collection used to track administrative roles. While security rules primarily use custom claims for authorization, this collection is maintained for UI-side role verification.",
           "params": [
             {
               "name": "userId",
-              "description": "The Firebase Authentication UID of a user who possesses administrator privileges."
+              "description": "The Firebase Authentication UID of a user."
             }
           ]
         }
       }
-    ],
-    "reasoning": "The proposed Firestore structure centers around two main collections: `projectInquiries` and `roles_admin`. This design prioritizes Authorization Independence, DBAC, and QAPs.\n\n**Authorization Independence:** This is achieved by two key mechanisms:\n1.  **Global Admin Role:** Instead of embedding roles within user profiles or using custom claims, a dedicated top-level collection, `roles_admin`, is used. An administrator's status is determined solely by the *existence* of their `uid` as a document ID within this collection (`/roles_admin/{userId}`). This completely decouples authorization logic for admin-specific data (like `projectInquiries`) from any data within the `projectInquiries` collection itself or any other user-specific data. This eliminates the need for `get()` calls on parent documents or related user documents when checking admin permissions, making rules atomic, faster, and much easier to debug.\n2.  **No Hierarchical Dependencies:** The `projectInquiries` collection is designed as a top-level collection. Documents within it do not depend on any parent document's attributes for their authorization context. For write operations, they are publicly accessible. For read operations, the authorization context (admin status) is derived externally from the `roles_admin` collection, not from attributes of the inquiry document itself or a hypothetical parent.\n\n**QAPs (Rules are not Filters):**\n1.  **`projectInquiries` Collection:** This collection is designed with a clear, homogenous security posture. It allows *anyone* to create (submit) an inquiry, ensuring the 'Project Inquiry' form functions for all users. However, reading or listing these inquiries is strictly limited to authenticated users who are also designated as administrators (i.e., their UID exists in the `roles_admin` collection). This means any `list` query from a non-admin user will be rejected by the security rules, upholding the QAP principle that rules should deny access rather than silently filtering results.\n2.  **`roles_admin` Collection:** This collection serves purely for authorization checks. Its primary use case is `get(/roles_admin/$(request.auth.uid)).exists()` within security rules. Modifications to this collection should be highly restricted, ideally to only internal administrative processes or Cloud Functions, ensuring the integrity of role assignments.\n\n**DBAC (Database Access Control):** The `roles_admin` collection directly implements DBAC. Instead of relying on Firebase Auth Custom Claims, admin roles are stored as documents in Firestore. This provides a clear, auditable, and easily managed system for defining who has administrative privileges, adhering to the mandate.\n\n**Structural Segregation & Data Clarity:** The separation of `projectInquiries` (client submissions) from `roles_admin` (system-level authorization) ensures clear boundaries. The `ProjectInquiry` entity explicitly models its state with a `status` field, promoting predictability and debuggability."
+    ]
   }
 }
