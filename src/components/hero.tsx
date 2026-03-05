@@ -3,12 +3,10 @@
 
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Zap, Target } from "lucide-react";
+import { ArrowRight, Zap } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, useScroll, useVelocity, useTransform, useSpring } from "framer-motion";
 import { Magnetic } from "@/components/magnetic";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export function Hero() {
   const { scrollY } = useScroll();
@@ -17,9 +15,6 @@ export function Hero() {
   
   const mouseX = useSpring(0, { damping: 30, stiffness: 200 });
   const mouseY = useSpring(0, { damping: 30, stiffness: 200 });
-
-  const jinwooImg = PlaceHolderImages.find(img => img.id === 'anime-jinwoo');
-  const luffyImg = PlaceHolderImages.find(img => img.id === 'anime-luffy');
 
   useEffect(() => {
     const unsubscribe = scrollVelocity.on("change", (v) => {
@@ -41,19 +36,9 @@ export function Hero() {
     };
   }, [scrollVelocity, mouseX, mouseY]);
 
-  // Parallax: Character moves opposite to mouse
-  const charX = useTransform(mouseX, [0, 1920], [20, -20]);
-  const charY = useTransform(mouseY, [0, 1080], [10, -10]);
-  
-  // Gaze: Rotate toward center based on mouse X
-  // Jinwoo is on the right, so if mouse is at 0 (left), he rotates right.
-  const jinwooRotate = useTransform(mouseX, [0, 1920], [8, -8]);
-  // Luffy is near center-left, he rotates slightly too
-  const luffyRotate = useTransform(mouseX, [0, 1920], [10, -10]);
-
-  // Scroll effects
-  const jinwooOpacity = useTransform(scrollY, [0, 500], [0.8, 0]);
-  const luffyImpactScale = useTransform(scrollY, [0, 100, 300], [1, 1.3, 1]);
+  // Mascot Parallax
+  const mascotX = useTransform(mouseX, [0, 1920], [15, -15]);
+  const mascotY = useTransform(mouseY, [0, 1080], [10, -10]);
 
   return (
     <section className="relative min-h-screen flex flex-col items-center justify-center pt-20 overflow-hidden bg-background halftone-bg">
@@ -77,63 +62,36 @@ export function Hero() {
 
       <div className="container mx-auto px-6 relative z-20 text-center flex flex-col items-center">
         
-        {/* Jinwoo: Shadow Monarch Render */}
+        {/* Minimalist 2D Mascot */}
         <motion.div 
-          style={{ 
-            x: charX, 
-            y: charY, 
-            rotateY: jinwooRotate,
-            opacity: jinwooOpacity
-          }}
-          animate={{ scale: [1, 1.02, 1] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -right-20 bottom-0 w-[50vw] h-[95vh] z-10 pointer-events-none hidden lg:block"
+          style={{ x: mascotX, y: mascotY }}
+          className="absolute -right-10 top-1/4 w-48 h-48 z-10 pointer-events-none hidden lg:block"
         >
-          {jinwooImg && (
-            <div className="relative w-full h-full">
-               <Image 
-                src={jinwooImg.imageUrl} 
-                alt={jinwooImg.description}
-                fill
-                className="object-contain object-bottom filter drop-shadow-[0_0_30px_rgba(139,92,246,0.6)]"
-                data-ai-hint={jinwooImg.imageHint}
-              />
-              {/* Floating Japanese Label near Jinwoo */}
-              <motion.div 
-                animate={{ x: [0, 5, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="absolute top-1/3 left-10 bg-black/80 border-2 border-cyber-pink text-cyber-pink px-2 py-4 flex flex-col items-center gap-1 shadow-[0_0_15px_rgba(255,0,255,0.4)]"
-              >
-                <span className="text-[10px] font-black [writing-mode:vertical-rl]">影の君主</span>
-              </motion.div>
-            </div>
-          )}
-        </motion.div>
-
-        {/* Luffy: Sun God Icon near CTA */}
-        <motion.div
-          style={{ 
-            rotateY: luffyRotate,
-            scale: luffyImpactScale
-          }}
-          animate={{ y: [0, -15, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute left-[15%] bottom-[25%] w-32 h-32 z-30 pointer-events-none hidden md:block"
-        >
-          {luffyImg && (
-            <div className="relative w-full h-full">
-              <Image 
-                src={luffyImg.imageUrl} 
-                alt={luffyImg.description}
-                fill
-                className="object-contain animate-pulse filter drop-shadow-[0_0_20px_rgba(255,255,255,0.5)]"
-                data-ai-hint={luffyImg.imageHint}
-              />
-               <div className="absolute -top-4 -left-4 bg-cyber-yellow text-black text-[8px] font-black px-1 border border-black rotate-[-12deg] uppercase">
-                解放のドラム
-              </div>
-            </div>
-          )}
+          <svg viewBox="0 0 200 200" className="w-full h-full filter drop-shadow-[0_0_20px_rgba(0,255,255,0.4)]">
+            <motion.path
+              d="M40 60 L160 60 L160 140 L40 140 Z"
+              fill="none"
+              stroke="white"
+              strokeWidth="4"
+              className="border-4"
+            />
+            {/* Eyes */}
+            <motion.rect 
+              x="70" y="85" width="20" height="20" fill="#00ffff"
+              animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
+              transition={{ duration: 4, repeat: Infinity, times: [0, 0.45, 0.5, 0.55, 1] }}
+            />
+            <motion.rect 
+              x="110" y="85" width="20" height="20" fill="#00ffff"
+              animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
+              transition={{ duration: 4, repeat: Infinity, times: [0, 0.45, 0.5, 0.55, 1] }}
+            />
+            {/* Tech detail */}
+            <path d="M40 60 L20 40 M160 60 L180 40" stroke="#ff00ff" strokeWidth="2" />
+          </svg>
+          <div className="absolute -bottom-4 right-0 bg-cyber-cyan text-black text-[8px] font-black px-2 py-0.5 border border-black uppercase italic rotate-3">
+            System.Active
+          </div>
         </motion.div>
 
         <motion.div
@@ -192,7 +150,7 @@ export function Hero() {
           </Magnetic>
         </div>
 
-        {/* Japanese Accent Label near buttons */}
+        {/* Japanese Accent Labels */}
         <div className="absolute bottom-10 left-10 flex flex-col items-start gap-1">
           <span className="text-cyber-cyan font-black text-xs uppercase tracking-widest bg-black/50 px-2 py-1 border-l-4 border-cyber-cyan">アクセス許可</span>
           <span className="text-[10px] text-white/50 font-mono">STATUS: CONNECTED</span>
