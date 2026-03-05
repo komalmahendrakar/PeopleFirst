@@ -3,6 +3,7 @@ import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Space_Grotesk, Playfair_Display, Caveat, Inter } from 'next/font/google';
 import { RealityProvider } from '@/components/reality-context';
+import { KonamiCode } from '@/components/konami-code';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -68,6 +69,7 @@ export default function RootLayout({
       <body className="font-body antialiased bg-background text-foreground selection:bg-cyber-cyan selection:text-black">
         <FirebaseClientProvider>
           <RealityProvider>
+            <KonamiCode />
             {children}
           </RealityProvider>
         </FirebaseClientProvider>
