@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -31,10 +30,8 @@ export function ProjectForm() {
     const formData = new FormData(event.currentTarget);
     const budgetDisplay = `$${budget[0]}k - ${budget[0] >= 50 ? '50k+' : budget[0] + 10 + 'k'}`;
     
-    // Append budget value manually since Slider is not a native form input
     formData.set("budget", budgetDisplay);
 
-    // First, get AI Analysis
     const res = await submitInquiry(formData);
 
     if (res.success) {
@@ -51,7 +48,6 @@ export function ProjectForm() {
         aiCategory: res.analysis?.category || "Other"
       };
 
-      // Save to Firestore leads collection
       const docRef = doc(db, "projectInquiries", inquiryId);
       setDocumentNonBlocking(docRef, inquiryData, { merge: true });
 
