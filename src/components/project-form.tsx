@@ -211,7 +211,7 @@ export function ProjectForm() {
   );
 
   return (
-    <section id="start-project" className="py-24 bg-background relative overflow-hidden halftone-bg">
+    <section id="start-project" className="py-20 bg-background relative overflow-hidden halftone-bg">
       <ImpactFrame active={showImpact} />
       
       <div className="container mx-auto px-6 relative z-10">
@@ -224,11 +224,11 @@ export function ProjectForm() {
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -50 }}
-              className="max-w-3xl mx-auto"
+              className="max-w-5xl mx-auto"
             >
-              <div className="text-center mb-16 space-y-4">
+              <div className="text-center mb-12 space-y-4">
                 <span className="text-cyber-pink text-sm font-black tracking-[0.4em] uppercase">MISSION START // ミッション</span>
-                <h2 className="text-7xl md:text-8xl font-black italic tracking-tighter uppercase text-white font-industrial cyber-text-glow [text-shadow:4px_4px_0px_#000]">
+                <h2 className="text-6xl md:text-7xl font-black italic tracking-tighter uppercase text-white font-industrial cyber-text-glow [text-shadow:4px_4px_0px_#000]">
                   Enter the <span className="text-cyber-cyan">Brief</span>
                 </h2>
               </div>
@@ -254,143 +254,154 @@ export function ProjectForm() {
                     onSubmit={handleSubmit} 
                     className="manga-card bg-cyber-cyan p-1 border-[6px] border-black shadow-[12px_12px_0px_0px_rgba(236,72,153,1)] overflow-hidden relative"
                   >
-                    <div className="bg-white border-4 border-black p-10 space-y-12 halftone-bg relative z-10">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-3">
-                            <Label htmlFor="name" className="text-xl font-black uppercase italic text-black">Operator Name</Label>
-                            <span className="text-xs font-black text-destructive animate-pulse cyber-text-glow">名前 // NAME</span>
-                          </div>
-                          <Input 
-                            id="name" 
-                            name="name" 
-                            placeholder="OPERATOR_01" 
-                            required 
-                            className="h-20 border-4 border-black rounded-none bg-white text-black font-black italic text-2xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/20" 
-                          />
-                        </div>
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-3">
-                            <Label htmlFor="company" className="text-xl font-black uppercase italic text-black">Guild / Company</Label>
-                            <span className="text-xs font-black text-destructive animate-pulse cyber-text-glow">ギルド // GUILD</span>
-                          </div>
-                          <Input 
-                            id="company" 
-                            name="company" 
-                            placeholder="CORP_ENT_01" 
-                            required 
-                            className="h-20 border-4 border-black rounded-none bg-white text-black font-black italic text-2xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/20" 
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-8 relative w-full px-4 overflow-hidden">
-                        <div className="flex flex-col items-center gap-4">
-                          <div className="flex items-center gap-3 self-start">
-                            <Label className="text-xl font-black uppercase italic text-black">Credits / Budget</Label>
-                            <span className="text-xs font-black text-destructive animate-pulse cyber-text-glow">予算 // BUDGET</span>
-                          </div>
-                          <div className="relative z-30 w-full text-center">
-                            <motion.span 
-                              animate={{ 
-                                scale: Math.min(1.2, (budget[0] / 50) + 0.8),
-                                rotate: budget[0] > 40 ? [0, -1, 1, 0] : 0
-                              }}
-                              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                              className="inline-block text-4xl md:text-6xl font-black text-cyber-pink italic font-industrial uppercase drop-shadow-[0_0_15px_rgba(255,0,255,0.6)] leading-none"
-                            >
-                              {budgetDisplay}
-                            </motion.span>
-                          </div>
-                        </div>
-                        <Slider
-                          defaultValue={[10]}
-                          max={50}
-                          step={5}
-                          onValueChange={setBudget}
-                          className="py-6 cursor-pointer relative z-30"
-                        />
-                      </div>
-
-                      <AnimatePresence>
-                        {budget[0] >= 20 && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            className="space-y-4 overflow-hidden"
-                          >
+                    <div className="bg-white border-4 border-black p-8 md:p-10 halftone-bg relative z-10 max-h-[85vh] overflow-y-auto">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+                        {/* Left Column */}
+                        <div className="space-y-8">
+                          <div className="space-y-4">
                             <div className="flex items-center gap-3">
-                              <Label htmlFor="launchDate" className="text-xl font-black uppercase italic text-black flex items-center gap-2">
-                                <Target className="h-6 w-6 text-cyber-pink" />
-                                Target Launch Date
-                              </Label>
-                              <span className="text-xs font-black text-destructive animate-pulse cyber-text-glow">期限 // DEADLINE</span>
+                              <Label htmlFor="name" className="text-xl font-black uppercase italic text-black">Operator Name</Label>
+                              <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">名前 // NAME</span>
                             </div>
                             <Input 
-                              id="launchDate" 
-                              name="launchDate" 
-                              type="date" 
-                              className="h-20 border-4 border-black rounded-none bg-white text-black font-black italic text-2xl focus:border-cyber-cyan focus:bg-cyber-yellow" 
+                              id="name" 
+                              name="name" 
+                              placeholder="OPERATOR_01" 
+                              required 
+                              className="h-16 border-4 border-black rounded-none bg-white text-black font-black italic text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/20" 
                             />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      <div className="space-y-4">
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center gap-3">
-                            <Label htmlFor="message" className="text-xl font-black uppercase italic text-black">Mission Brief</Label>
-                            <span className="text-xs font-black text-destructive animate-pulse cyber-text-glow">ブリーフ // BRIEF</span>
                           </div>
-                          <Button
-                            type="button"
-                            onClick={handleReviewWithAI}
-                            disabled={reviewing || !message.trim()}
-                            className="bg-black text-cyber-cyan border-4 border-black font-black uppercase text-xs h-10 rounded-none hover:bg-cyber-pink hover:text-white transition-all shadow-manga"
-                          >
-                            {reviewing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-                            NEURAL.AUDIT
-                          </Button>
-                        </div>
-                        <Textarea
-                          id="message"
-                          name="message"
-                          value={message}
-                          onChange={(e) => setMessage(e.target.value)}
-                          placeholder="DEFINE_OBJECTIVES_OPERATOR..."
-                          required
-                          className="min-h-[220px] border-4 border-black rounded-none bg-white text-black font-bold italic text-2xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/10"
-                        />
-                        {confirmedReview && (
-                          <motion.p 
-                            initial={{ scale: 0.8 }}
-                            animate={{ scale: 1 }}
-                            className="text-sm text-cyber-pink font-black flex items-center gap-2 uppercase italic cyber-text-glow"
-                          >
-                            <CheckCircle2 className="h-5 w-5" /> DATA_OPTIMIZED_FOR_AI_PROCESSING
-                          </motion.p>
-                        )}
-                      </div>
 
-                      <motion.div 
-                        whileHover={{ scale: 1.02 }} 
-                        whileTap={{ scale: 0.95 }}
-                        className="relative group/btn"
-                      >
-                        <Button
-                          type="submit"
-                          disabled={loading}
-                          className="w-full h-28 text-4xl bg-cyber-pink text-white border-[6px] border-black shadow-manga hover:shadow-manga-hover rounded-none font-black italic uppercase transition-all group-hover/btn:animate-glitch font-industrial relative overflow-hidden"
-                        >
-                          <span className="relative z-10 flex items-center justify-center gap-6">
-                            TRANSMIT INQUIRY
-                            <Send className="h-12 w-12" />
-                          </span>
+                          <div className="space-y-4">
+                            <div className="flex items-center gap-3">
+                              <Label htmlFor="company" className="text-xl font-black uppercase italic text-black">Guild / Company</Label>
+                              <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">ギルド // GUILD</span>
+                            </div>
+                            <Input 
+                              id="company" 
+                              name="company" 
+                              placeholder="CORP_ENT_01" 
+                              required 
+                              className="h-16 border-4 border-black rounded-none bg-white text-black font-black italic text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/20" 
+                            />
+                          </div>
+
+                          <div className="space-y-6 relative w-full px-2 overflow-hidden">
+                            <div className="flex flex-col items-center gap-4">
+                              <div className="flex items-center gap-3 self-start">
+                                <Label className="text-xl font-black uppercase italic text-black">Credits / Budget</Label>
+                                <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">予算 // BUDGET</span>
+                              </div>
+                              <div className="relative z-30 w-full text-center">
+                                <motion.span 
+                                  animate={{ 
+                                    scale: Math.min(1.1, (budget[0] / 50) + 0.9),
+                                    rotate: budget[0] > 40 ? [0, -1, 1, 0] : 0
+                                  }}
+                                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                  className="inline-block text-4xl font-black text-cyber-pink italic font-industrial uppercase drop-shadow-[0_0_12px_rgba(255,0,255,0.6)] leading-none"
+                                >
+                                  {budgetDisplay}
+                                </motion.span>
+                              </div>
+                            </div>
+                            <Slider
+                              defaultValue={[10]}
+                              max={50}
+                              step={5}
+                              onValueChange={setBudget}
+                              className="py-4 cursor-pointer relative z-30"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Right Column */}
+                        <div className="space-y-8 flex flex-col h-full">
+                          <AnimatePresence>
+                            {budget[0] >= 20 && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: "auto", opacity: 1 }}
+                                className="space-y-4 overflow-hidden"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <Label htmlFor="launchDate" className="text-xl font-black uppercase italic text-black flex items-center gap-2">
+                                    <Target className="h-5 w-5 text-cyber-pink" />
+                                    Target Launch Date
+                                  </Label>
+                                  <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">期限 // DEADLINE</span>
+                                </div>
+                                <Input 
+                                  id="launchDate" 
+                                  name="launchDate" 
+                                  type="date" 
+                                  className="h-16 border-4 border-black rounded-none bg-white text-black font-black italic text-xl focus:border-cyber-cyan focus:bg-cyber-yellow" 
+                                />
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+
+                          <div className="space-y-4 flex-grow flex flex-col">
+                            <div className="flex justify-between items-center">
+                              <div className="flex items-center gap-3">
+                                <Label htmlFor="message" className="text-xl font-black uppercase italic text-black">Mission Brief</Label>
+                                <span className="text-[10px] font-black text-destructive animate-pulse cyber-text-glow">ブリーフ // BRIEF</span>
+                              </div>
+                              <Button
+                                type="button"
+                                onClick={handleReviewWithAI}
+                                disabled={reviewing || !message.trim()}
+                                className="bg-black text-cyber-cyan border-4 border-black font-black uppercase text-[10px] h-9 rounded-none hover:bg-cyber-pink hover:text-white transition-all shadow-manga"
+                              >
+                                {reviewing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+                                NEURAL.AUDIT
+                              </Button>
+                            </div>
+                            <Textarea
+                              id="message"
+                              name="message"
+                              value={message}
+                              onChange={(e) => setMessage(e.target.value)}
+                              placeholder="DEFINE_OBJECTIVES_OPERATOR..."
+                              required
+                              rows={5}
+                              className="flex-grow border-4 border-black rounded-none bg-white text-black font-bold italic text-xl focus:border-cyber-cyan focus:ring-0 transition-all focus:bg-cyber-yellow placeholder:text-black/10 min-h-[160px]"
+                            />
+                            {confirmedReview && (
+                              <motion.p 
+                                initial={{ scale: 0.8 }}
+                                animate={{ scale: 1 }}
+                                className="text-[10px] text-cyber-pink font-black flex items-center gap-2 uppercase italic cyber-text-glow mt-2"
+                              >
+                                <CheckCircle2 className="h-4 w-4" /> DATA_OPTIMIZED_FOR_AI_PROCESSING
+                              </motion.p>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Bottom Full-Width CTA */}
+                        <div className="col-span-full pt-4">
                           <motion.div 
-                            className="absolute inset-0 bg-white/20 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000" 
-                          />
-                        </Button>
-                      </motion.div>
+                            whileHover={{ scale: 1.02 }} 
+                            whileTap={{ scale: 0.95 }}
+                            className="relative group/btn"
+                          >
+                            <Button
+                              type="submit"
+                              disabled={loading}
+                              className="w-full h-24 text-3xl bg-cyber-pink text-white border-[6px] border-black shadow-manga hover:shadow-manga-hover rounded-none font-black italic uppercase transition-all group-hover/btn:animate-glitch font-industrial relative overflow-hidden"
+                            >
+                              <span className="relative z-10 flex items-center justify-center gap-6">
+                                TRANSMIT INQUIRY
+                                <Send className="h-10 w-10" />
+                              </span>
+                              <motion.div 
+                                className="absolute inset-0 bg-white/20 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000" 
+                              />
+                            </Button>
+                          </motion.div>
+                        </div>
+                      </div>
                     </div>
                   </form>
                 </div>
