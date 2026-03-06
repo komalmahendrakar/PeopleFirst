@@ -1,9 +1,10 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogOut, Terminal } from "lucide-react";
+import { Menu, X, LogOut, Terminal, Zap, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
@@ -35,10 +36,11 @@ const PhoneReadout = () => {
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [showTooltip, setShowTooltip] = useState(false);
   const { user } = useUser();
   const auth = useAuth();
   const db = useFirestore();
-  const { isAnime } = useReality();
+  const { isAnime, toggleReality } = useReality();
 
   const adminRef = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -46,6 +48,33 @@ export function Navbar() {
   }, [db, user]);
 
   const { data: adminRole } = useDoc(adminRef);
+
+  // Tooltip Logic: Show only on first visit, auto-dismiss after 5s or on click
+  useEffect(() => {
+    const hasSeen = localStorage.getItem("has-seen-theme-tooltip");
+    if (!hasSeen) {
+      const timer = setTimeout(() => setShowTooltip(true), 1500); // Slight delay for entrance impact
+      const autoDismiss = setTimeout(() => {
+        setShowTooltip(false);
+        localStorage.setItem("has-seen-theme-tooltip", "true");
+      }, 6500);
+      return () => {
+        clearTimeout(timer);
+        clearTimeout(autoDismiss);
+      };
+    }
+  }, []);
+
+  useEffect(() => {
+    if (showTooltip) {
+      const handleGlobalClick = () => {
+        setShowTooltip(false);
+        localStorage.setItem("has-seen-theme-tooltip", "true");
+      };
+      window.addEventListener("click", handleGlobalClick);
+      return () => window.removeEventListener("click", handleGlobalClick);
+    }
+  }, [showTooltip]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -73,19 +102,84 @@ export function Navbar() {
       <nav className="h-full max-w-7xl mx-auto flex items-center justify-between px-6 lg:px-10 relative" aria-label="Main Navigation">
         
         {/* Zone 1: Brand & Integrated Toggle (Left) */}
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex items-center gap-4 shrink-0 relative">
           <RealityToggle />
-          <Link 
-            href="/" 
-            className="flex flex-col leading-none transition-transform hover:scale-105 translate-y-[2px]" 
-            aria-label="PeopleFirst Home"
-          >
-            <span className="text-xl lg:text-2xl font-black italic tracking-tighter text-white">PEOPLE</span>
-            <span className={cn(
-              "text-xl lg:text-2xl font-black italic tracking-tighter",
-              isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"
-            )}>FIRST</span>
-          </Link>
+          
+          <div className="relative flex items-center">
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleReality();
+              }}
+              className="flex items-center gap-3 transition-transform hover:scale-105 active:scale-95 group text-left"
+              aria-label="Toggle Reality Mode"
+            >
+              <div className="flex flex-col leading-none">
+                <span className="text-xl lg:text-2xl font-black italic tracking-tighter text-white">PEOPLE</span>
+                <span className={cn(
+                  "text-xl lg:text-2xl font-black italic tracking-tighter transition-colors",
+                  isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"
+                )}>FIRST</span>
+              </div>
+
+              {/* Pulsing Badge (Permanent Hint) */}
+              <motion.div
+                animate={{
+                  boxShadow: isAnime 
+                    ? ["0 0 0px #00ffff", "0 0 15px #00ffff", "0 0 0px #00ffff"]
+                    : ["0 0 0px #10b981", "0 0 12px #10b981", "0 0 0px #10b981"],
+                  scale: [1, 1.05, 1]
+                }}
+                transition={{ repeat: Infinity, duration: 2.5, ease: "easeInOut" }}
+                className={cn(
+                  "hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 text-[9px] font-black uppercase tracking-widest transition-all",
+                  isAnime 
+                    ? "border-cyber-cyan text-cyber-cyan bg-cyan-400/5" 
+                    : "border-emerald-500 text-emerald-500 bg-emerald-500/5"
+                )}
+              >
+                {isAnime ? <Zap className="h-2.5 w-2.5 fill-current" /> : <RefreshCw className="h-2.5 w-2.5" />}
+                {isAnime ? "PRO MODE" : "CYBER MODE"}
+              </motion.div>
+            </button>
+
+            {/* First-Time Tooltip Arrow */}
+            <AnimatePresence>
+              {showTooltip && (
+                <motion.div
+                  initial={{ opacity: 0, x: 30, scale: 0.8 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: 20, scale: 0.9 }}
+                  className="absolute left-full ml-6 z-50 pointer-events-none"
+                >
+                  <div className={cn(
+                    "relative px-4 py-3 rounded-xl border-4 shadow-[0_0_30px_rgba(0,0,0,0.5)] backdrop-blur-xl flex items-center gap-3 whitespace-nowrap",
+                    isAnime ? "bg-black border-cyber-pink" : "bg-slate-900 border-emerald-500"
+                  )}>
+                    {/* Tooltip Arrow */}
+                    <div className={cn(
+                      "absolute right-full top-1/2 -translate-y-1/2 border-y-[10px] border-y-transparent border-r-[14px]",
+                      isAnime ? "border-r-cyber-pink" : "border-r-emerald-500"
+                    )} />
+                    
+                    <span className={cn(
+                      "text-[10px] font-black uppercase tracking-[0.2em] italic",
+                      isAnime ? "text-white" : "text-emerald-400"
+                    )}>
+                      New here? Click the logo to explore our {isAnime ? 'Professional' : 'Cyberpunk'} UI!
+                    </span>
+                    
+                    <div className={cn(
+                      "flex items-center justify-center w-5 h-5 rounded-full",
+                      isAnime ? "bg-cyber-pink text-black" : "bg-emerald-500 text-black"
+                    )}>
+                      <Zap className="h-3 w-3 fill-current" />
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Zone 2: HUD Links (Center) */}
