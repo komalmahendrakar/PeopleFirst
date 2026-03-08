@@ -14,11 +14,11 @@ const getServices = (isAnime: boolean) => [
     serial: "[ SRV-001 ]",
     title: isAnime ? "Digital Architecture" : "Enterprise Web Solutions",
     japanese: "ウェブ開発",
-    description: isAnime 
+    description: isAnime
       ? "Level Up Your Presence. Bespoke code that shatters limits."
       : "High-performance architectures engineered for global scalability and security.",
     icon: <Code className="h-8 w-8 lg:h-10 lg:w-10" />,
-    features: isAnime 
+    features: isAnime
       ? ["Next.js & React", "Cyber Engine", "Hyper-Performance"]
       : ["Scalable Cloud Infra", "ISO Compliance", "Real-time Monitoring"],
     color: "bg-cyber-cyan",
@@ -30,11 +30,11 @@ const getServices = (isAnime: boolean) => [
     serial: "[ SRV-002 ]",
     title: isAnime ? "Cyber-Brain Sync" : "AI & Data Automation",
     japanese: "人工知能",
-    description: isAnime 
+    description: isAnime
       ? "Merging human intuition with machine precision for the next era."
       : "Implementing proprietary AI workflows to optimize internal operational efficiency.",
     icon: <Brain className="h-8 w-8 lg:h-10 lg:w-10" />,
-    features: isAnime 
+    features: isAnime
       ? ["Generative AI", "Neural Networks", "Neural Workflows"]
       : ["LLM Integration", "Automated Workflows", "Predictive Analytics"],
     color: "bg-cyber-pink",
@@ -46,11 +46,11 @@ const getServices = (isAnime: boolean) => [
     serial: "[ SRV-003 ]",
     title: isAnime ? "Empathy Vision" : "UX & Strategy Consulting",
     japanese: "設計監査",
-    description: isAnime 
+    description: isAnime
       ? "We deconstruct friction and rebuild your user journey for impact."
       : "Data-driven UI/UX audits focused on maximizing retention and revenue metrics.",
     icon: <Fingerprint className="h-8 w-8 lg:h-10 lg:w-10" />,
-    features: isAnime 
+    features: isAnime
       ? ["User Testing", "Friction Removal", "Emotional Mapping"]
       : ["A/B Performance Testing", "Funnel Optimization", "Market Strategy"],
     color: "bg-cyber-yellow",
@@ -66,7 +66,7 @@ const ServiceCard = ({ service, index, isAnime }: { service: any, index: number,
   const clipPath = "polygon(0 0, 85% 0, 100% 15%, 100% 100%, 0 100%)";
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -76,7 +76,7 @@ const ServiceCard = ({ service, index, isAnime }: { service: any, index: number,
       className="relative group h-full"
     >
       {/* 3D Offset Shadow Background */}
-      <div 
+      <div
         className={cn(
           "absolute inset-0 transition-transform duration-200",
           isHovered ? "translate-x-3 translate-y-3" : "translate-x-2 translate-y-2",
@@ -87,24 +87,24 @@ const ServiceCard = ({ service, index, isAnime }: { service: any, index: number,
       />
 
       {/* Main Card Chassis */}
-      <Card 
+      <Card
         className={cn(
           "relative h-full lg:aspect-[4/5] lg:max-h-[500px] flex flex-col transition-all duration-300 overflow-hidden rounded-none border-4 border-black z-10",
-          isAnime ? "bg-white" : "bg-slate-800/50 border-emerald-500/10 hover:border-emerald-500/30 hover:bg-slate-800 rounded-xl"
+          isAnime ? "bg-white" : "bg-white border text-slate-900 border-primary/20 hover:border-primary/40 hover:bg-slate-50 rounded-xl shadow-md hover:shadow-xl"
         )}
-        style={{ 
+        style={{
           clipPath: isAnime ? clipPath : undefined,
           backgroundColor: isHovered && isAnime ? service.hoverGlow : undefined
         }}
       >
         {/* Manga Halftone Overlay */}
         {isAnime && (
-          <div 
+          <div
             className={cn(
               "absolute inset-0 pointer-events-none transition-opacity duration-300",
               isHovered ? "opacity-10" : "opacity-0"
             )}
-            style={{ 
+            style={{
               backgroundImage: 'radial-gradient(black 1px, transparent 0)',
               backgroundSize: '8px 8px'
             }}
@@ -113,7 +113,7 @@ const ServiceCard = ({ service, index, isAnime }: { service: any, index: number,
 
         {/* Laser Scan Line */}
         {isAnime && (
-          <motion.div 
+          <motion.div
             className="absolute left-0 right-0 h-0.5 bg-cyber-cyan/30 z-20 pointer-events-none"
             animate={{ top: ["0%", "100%", "0%"] }}
             transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
@@ -131,15 +131,15 @@ const ServiceCard = ({ service, index, isAnime }: { service: any, index: number,
           <CardHeader className="p-0 space-y-4">
             <div className="flex justify-between items-start">
               {/* Glitch Icon */}
-              <motion.div 
-                animate={isHovered && isAnime ? { 
-                  x: [-1, 1, -1], 
-                  filter: ["hue-rotate(0deg)", "hue-rotate(90deg)", "hue-rotate(0deg)"] 
+              <motion.div
+                animate={isHovered && isAnime ? {
+                  x: [-1, 1, -1],
+                  filter: ["hue-rotate(0deg)", "hue-rotate(90deg)", "hue-rotate(0deg)"]
                 } : {}}
                 transition={{ repeat: Infinity, duration: 0.1 }}
                 className={cn(
                   "p-2 lg:p-3 transition-colors",
-                  isAnime ? "bg-black text-white border-2 border-black" : "bg-emerald-500/10 text-emerald-400 rounded-lg"
+                  isAnime ? "bg-black text-white border-2 border-black" : "bg-primary/10 text-primary rounded-lg"
                 )}
               >
                 {service.icon}
@@ -148,30 +148,30 @@ const ServiceCard = ({ service, index, isAnime }: { service: any, index: number,
               {/* Serial HUD Label */}
               <span className={cn(
                 "text-[8px] font-mono font-black uppercase",
-                isAnime ? "text-cyber-pink bg-black px-2 py-0.5" : "text-emerald-500 opacity-50"
+                isAnime ? "text-cyber-pink bg-black px-2 py-0.5" : "text-primary opacity-60 font-serif font-bold"
               )}>
                 {service.serial}
               </span>
             </div>
-            
+
             <div className="space-y-1">
               <CardTitle className={cn(
-                "text-xl lg:text-2xl font-black leading-none",
-                isAnime ? "italic tracking-tighter uppercase text-black" : "not-italic font-sans tracking-tight"
+                "text-lg lg:text-xl font-black leading-none",
+                isAnime ? "italic tracking-tighter uppercase text-black" : "not-italic font-serif tracking-tight text-slate-900 font-bold"
               )}>
                 {service.title}
               </CardTitle>
               <span className={cn(
                 "font-black text-[10px] uppercase block",
-                isAnime ? "text-cyber-pink" : "text-emerald-500 font-sans tracking-widest"
+                isAnime ? "text-cyber-pink" : "text-primary font-serif font-bold tracking-widest"
               )}>
                 {service.japanese}
               </span>
             </div>
 
             <CardDescription className={cn(
-              "text-[clamp(0.875rem,2vw,1.125rem)] leading-tight font-bold",
-              isAnime ? "text-black uppercase italic border-l-4 border-black pl-3" : "text-slate-400 not-italic font-sans normal-case font-medium"
+              "text-[clamp(0.75rem,1.5vw,1rem)] leading-tight font-bold",
+              isAnime ? "text-black uppercase italic border-l-4 border-black pl-3" : "text-slate-600 not-italic font-serif normal-case"
             )}>
               {service.description}
             </CardDescription>
@@ -179,12 +179,12 @@ const ServiceCard = ({ service, index, isAnime }: { service: any, index: number,
 
           <CardContent className="p-0 pt-6">
             <ul className="space-y-2">
-              {service.features.map((feature, fIndex) => (
+              {service.features.map((feature: string, fIndex: number) => (
                 <li key={fIndex} className={cn(
                   "flex items-center gap-2 text-xs font-black uppercase",
-                  isAnime ? "italic text-black" : "not-italic font-sans font-medium text-slate-300"
+                  isAnime ? "italic text-black" : "not-italic font-serif font-bold text-slate-700"
                 )}>
-                  {isAnime ? <Zap className="h-3 w-3 fill-cyber-cyan text-black" /> : <Code className="h-3 w-3 text-emerald-500" />}
+                  {isAnime ? <Zap className="h-3 w-3 fill-cyber-cyan text-black" /> : <Code className="h-3 w-3 text-primary" />}
                   {feature}
                 </li>
               ))}
@@ -203,7 +203,7 @@ export function Services() {
   return (
     <section id="services" className={cn(
       "py-16 lg:py-24 relative overflow-hidden",
-      isAnime ? "bg-background halftone-bg" : "bg-slate-900"
+      isAnime ? "bg-background halftone-bg" : "bg-slate-50"
     )}>
       {/* Background Anime Speed Lines Overlay (Vertical) */}
       {isAnime && (
@@ -222,29 +222,29 @@ export function Services() {
           >
             <span className={cn(
               "px-3 py-0.5 text-[10px] lg:text-xs font-black uppercase",
-              isAnime ? "bg-cyber-cyan text-black border-2 border-black shadow-manga" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full"
+              isAnime ? "bg-cyber-cyan text-black border-2 border-black shadow-manga" : "bg-primary/10 text-primary border border-primary/20 rounded-full font-serif font-bold"
             )}>
               {isAnime ? "System // 能力" : "OUR CAPABILITIES"}
             </span>
             <div className={cn(
               "h-0.5 flex-1",
-              isAnime ? "bg-cyber-cyan border-y-2 border-black" : "bg-emerald-500/10"
+              isAnime ? "bg-cyber-cyan border-y-2 border-black" : "bg-primary/20"
             )} />
           </motion.div>
-          
-          <motion.h3 
+
+          <motion.h3
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             className={cn(
-              "text-[clamp(2rem,5vw,4rem)] font-black tracking-tighter mb-4 leading-none uppercase",
-              isAnime ? "text-white italic" : "text-white font-sans not-italic"
+              "text-[clamp(1.75rem,4vw,3.25rem)] font-black tracking-tighter mb-4 leading-none uppercase",
+              isAnime ? "text-white italic" : "text-slate-900 font-serif font-bold not-italic"
             )}
           >
             {isAnime ? (
               <>The <span className="text-cyber-cyan cyber-text-glow">Arsenal</span></>
             ) : (
-              <>Strategic <span className="text-emerald-500">Solutions</span></>
+              <>Strategic <span className="text-primary">Solutions</span></>
             )}
           </motion.h3>
         </div>

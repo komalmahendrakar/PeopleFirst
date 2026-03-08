@@ -54,7 +54,7 @@ function Calendar({
           return <Icon className={cn("h-6 w-6 text-cyber-cyan", className)} {...props} />;
         },
         DayButton: ({ day, modifiers, ...props }) => {
-          if (!day?.date) return null;
+          if (!day?.date) return <span></span>;
           return (
             <button
               {...props}

@@ -1,10 +1,9 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogOut, Terminal, Zap, RefreshCw } from "lucide-react";
+import { Menu, X, Terminal, Zap, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
@@ -19,13 +18,13 @@ import { useReality } from "./reality-context";
 const PhoneReadout = () => {
   const { isAnime } = useReality();
   return (
-    <motion.a 
-      href="tel:+919818339105" 
+    <motion.a
+      href="tel:+919818339105"
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
       className={cn(
         "text-2xl lg:text-3xl font-black italic tracking-tighter transition-all",
-        isAnime ? "text-cyber-cyan cyber-text-glow" : "text-emerald-500 font-sans not-italic"
+        isAnime ? "text-cyber-cyan cyber-text-glow" : "text-primary font-serif font-bold not-italic hover:text-primary/80"
       )}
     >
       +91 9818 339105
@@ -36,7 +35,7 @@ const PhoneReadout = () => {
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [showTooltip, setShowTooltip] = useState(false);
+  const [showMessage, setShowMessage] = useState(false);
   const { user } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -49,32 +48,24 @@ export function Navbar() {
 
   const { data: adminRole } = useDoc(adminRef);
 
-  // Tooltip Logic: Show only on first visit, auto-dismiss after 5s or on click
+  // Periodically show/hide the theme hint message
   useEffect(() => {
-    const hasSeen = localStorage.getItem("has-seen-theme-tooltip");
-    if (!hasSeen) {
-      const timer = setTimeout(() => setShowTooltip(true), 1500); // Slight delay for entrance impact
-      const autoDismiss = setTimeout(() => {
-        setShowTooltip(false);
-        localStorage.setItem("has-seen-theme-tooltip", "true");
-      }, 6500);
-      return () => {
-        clearTimeout(timer);
-        clearTimeout(autoDismiss);
-      };
-    }
+    // Initial entrance delay
+    const initialTimer = setTimeout(() => setShowMessage(true), 2000);
+
+    // Periodically toggle visibility (show for 6s, hide for 10s)
+    let isShowing = true;
+    const interval = setInterval(() => {
+      isShowing = !isShowing;
+      setShowMessage(isShowing);
+    }, isShowing ? 6000 : 10000);
+
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+    };
   }, []);
 
-  useEffect(() => {
-    if (showTooltip) {
-      const handleGlobalClick = () => {
-        setShowTooltip(false);
-        localStorage.setItem("has-seen-theme-tooltip", "true");
-      };
-      window.addEventListener("click", handleGlobalClick);
-      return () => window.removeEventListener("click", handleGlobalClick);
-    }
-  }, [showTooltip]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,85 +84,83 @@ export function Navbar() {
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-[100] transition-all duration-500",
-        "h-20",
-        scrolled 
-          ? cn("bg-black/95 backdrop-blur-xl border-b-2", isAnime ? "border-cyber-cyan shadow-cyber-glow" : "border-emerald-500/20") 
-          : "bg-black/60 backdrop-blur-md border-b border-white/5"
+        "h-24",
+        scrolled
+          ? cn("backdrop-blur-xl border-b-2", isAnime ? "bg-black/95 border-cyber-cyan shadow-cyber-glow" : "bg-white/95 border-primary/20 shadow-sm")
+          : cn("backdrop-blur-md border-b", isAnime ? "bg-black/60 border-white/5" : "bg-white/60 border-slate-200/50")
       )}
     >
       <nav className="h-full max-w-7xl mx-auto flex items-center justify-between px-6 lg:px-10 relative" aria-label="Main Navigation">
-        
-        {/* Zone 1: Brand & Integrated Toggle (Left) */}
-        <div className="flex items-center gap-4 shrink-0 relative">
-          <RealityToggle />
-          
-          <div className="relative flex items-center">
-            <button 
+
+        {/* Zone 1: Theme Toggle & Brand (Left) — stacked & side-by-side */}
+        <div className="flex items-center gap-5 shrink-0 relative">
+
+          {/* Toggle column — icon + label stacked */}
+          <div className="relative flex flex-col items-center gap-0.5">
+            <RealityToggle />
+
+            {/* "Switch Theme" label under the toggle */}
+            <button
               onClick={(e) => {
                 e.stopPropagation();
                 toggleReality();
               }}
-              className="flex items-center gap-3 transition-transform hover:scale-105 active:scale-95 group text-left"
               aria-label="Toggle Reality Mode"
+              className="focus:outline-none"
             >
-              <div className="flex flex-col leading-none">
-                <span className="text-xl lg:text-2xl font-black italic tracking-tighter text-white">PEOPLE</span>
-                <span className={cn(
-                  "text-xl lg:text-2xl font-black italic tracking-tighter transition-colors",
-                  isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"
-                )}>FIRST</span>
-              </div>
-
-              {/* Pulsing Badge (Permanent Hint) */}
               <motion.div
                 animate={{
-                  boxShadow: isAnime 
-                    ? ["0 0 0px #00ffff", "0 0 15px #00ffff", "0 0 0px #00ffff"]
-                    : ["0 0 0px #10b981", "0 0 12px #10b981", "0 0 0px #10b981"],
-                  scale: [1, 1.05, 1]
+                  boxShadow: isAnime
+                    ? ["0 0 0px #00ffff", "0 0 10px #00ffff", "0 0 0px #00ffff"]
+                    : ["0 0 0px #10b981", "0 0 8px #10b981", "0 0 0px #10b981"],
                 }}
                 transition={{ repeat: Infinity, duration: 2.5, ease: "easeInOut" }}
                 className={cn(
-                  "hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 text-[9px] font-black uppercase tracking-widest transition-all",
-                  isAnime 
-                    ? "border-cyber-cyan text-cyber-cyan bg-cyan-400/5" 
+                  "flex items-center gap-1 px-2 py-0.5 rounded-full border text-[8px] font-black uppercase tracking-widest cursor-pointer transition-all hover:scale-105",
+                  isAnime
+                    ? "border-cyber-cyan text-cyber-cyan bg-cyan-400/5"
                     : "border-emerald-500 text-emerald-500 bg-emerald-500/5"
                 )}
               >
-                {isAnime ? <Zap className="h-2.5 w-2.5 fill-current" /> : <RefreshCw className="h-2.5 w-2.5" />}
-                {isAnime ? "PRO MODE" : "CYBER MODE"}
+                {isAnime ? <Zap className="h-2 w-2 fill-current" /> : <RefreshCw className="h-2 w-2" />}
+                {isAnime ? "Go Professional" : "Go Cyberpunk"}
               </motion.div>
             </button>
 
-            {/* First-Time Tooltip Arrow */}
+            {/* Intermittent Floating Message Box */}
             <AnimatePresence>
-              {showTooltip && (
+              {showMessage && (
                 <motion.div
-                  initial={{ opacity: 0, x: 30, scale: 0.8 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: 20, scale: 0.9 }}
-                  className="absolute left-full ml-6 z-50 pointer-events-none"
+                  initial={{ opacity: 0, scale: 0.8, y: -10 }}
+                  animate={{ opacity: 1, scale: 1, y: [0, -4, 0] }}
+                  exit={{ opacity: 0, scale: 0.8, y: -10 }}
+                  transition={{
+                    y: { repeat: Infinity, duration: 2, ease: "easeInOut" },
+                    opacity: { duration: 0.3 },
+                    scale: { duration: 0.3 }
+                  }}
+                  className="absolute top-full mt-3 left-2 z-50 pointer-events-none"
                 >
                   <div className={cn(
-                    "relative px-4 py-3 rounded-xl border-4 shadow-[0_0_30px_rgba(0,0,0,0.5)] backdrop-blur-xl flex items-center gap-3 whitespace-nowrap",
-                    isAnime ? "bg-black border-cyber-pink" : "bg-slate-900 border-emerald-500"
+                    "relative px-4 py-3 rounded-xl border-4 shadow-[0_0_30px_rgba(0,0,0,0.6)] backdrop-blur-xl flex items-center gap-2 whitespace-nowrap",
+                    isAnime ? "bg-black border-cyber-pink" : "bg-white border-primary shadow-lg"
                   )}>
-                    {/* Tooltip Arrow */}
+                    {/* Arrow pointing up towards the toggle, shifted left to point right at the icon */}
                     <div className={cn(
-                      "absolute right-full top-1/2 -translate-y-1/2 border-y-[10px] border-y-transparent border-r-[14px]",
-                      isAnime ? "border-r-cyber-pink" : "border-r-emerald-500"
+                      "absolute bottom-full left-6 border-x-[10px] border-x-transparent border-b-[14px]",
+                      isAnime ? "border-b-cyber-pink" : "border-b-primary"
                     )} />
-                    
+
                     <span className={cn(
-                      "text-[10px] font-black uppercase tracking-[0.2em] italic",
-                      isAnime ? "text-white" : "text-emerald-400"
+                      "text-[11px] font-black uppercase tracking-widest italic",
+                      isAnime ? "text-white" : "text-primary not-italic font-serif"
                     )}>
-                      New here? Click the logo to explore our {isAnime ? 'Professional' : 'Cyberpunk'} UI!
+                      Want a different vibe? Click here!
                     </span>
-                    
+
                     <div className={cn(
-                      "flex items-center justify-center w-5 h-5 rounded-full",
-                      isAnime ? "bg-cyber-pink text-black" : "bg-emerald-500 text-black"
+                      "flex items-center justify-center w-5 h-5 rounded-full shrink-0",
+                      isAnime ? "bg-cyber-pink text-black" : "bg-primary text-white"
                     )}>
                       <Zap className="h-3 w-3 fill-current" />
                     </div>
@@ -180,6 +169,19 @@ export function Navbar() {
               )}
             </AnimatePresence>
           </div>
+
+          {/* Logo text (Now on the right of the toggle) */}
+          <div className="flex flex-col leading-none">
+            <span className={cn(
+              "text-lg lg:text-xl font-black italic tracking-tighter",
+              isAnime ? "text-white" : "text-slate-900 not-italic font-serif tracking-tight"
+            )}>PEOPLE</span>
+            <span className={cn(
+              "text-lg lg:text-xl font-black italic tracking-tighter transition-colors",
+              isAnime ? "text-cyber-pink pink-text-glow" : "text-primary not-italic font-serif tracking-tight"
+            )}>FIRST</span>
+          </div>
+
         </div>
 
         {/* Zone 2: HUD Links (Center) */}
@@ -189,8 +191,8 @@ export function Navbar() {
               key={link.name}
               href={link.href}
               className={cn(
-                "text-sm font-black uppercase tracking-[0.5em] transition-all hover:scale-110",
-                isAnime ? "text-white hover:text-cyber-cyan cyber-text-glow" : "text-slate-300 hover:text-emerald-400 font-sans"
+                "text-xs font-black uppercase tracking-[0.5em] transition-all hover:scale-110",
+                isAnime ? "text-white hover:text-cyber-cyan cyber-text-glow font-black text-sm" : "text-slate-600 hover:text-primary font-serif font-bold"
               )}
             >
               {link.name}
@@ -207,7 +209,7 @@ export function Navbar() {
               {adminRole && (
                 <Button asChild variant="ghost" className={cn(
                   "h-10 px-4 text-[10px] gap-2 font-black uppercase rounded-none",
-                  isAnime ? "bg-cyber-cyan text-black border-2 border-black" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                  isAnime ? "bg-cyber-cyan text-black border-2 border-black" : "bg-primary/10 text-primary border border-primary/20 font-serif"
                 )}>
                   <Link href="/admin">
                     <Terminal className="h-3 w-3" />
@@ -215,23 +217,23 @@ export function Navbar() {
                   </Link>
                 </Button>
               )}
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => signOut(auth)}
                 className={cn(
                   "h-10 px-4 text-[10px] font-black uppercase rounded-none",
-                  isAnime ? "border-2 border-white text-white" : "border-slate-700 text-slate-300"
+                  isAnime ? "border-2 border-white text-white" : "border-slate-300 text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-serif"
                 )}
               >
                 Logout
               </Button>
             </div>
           ) : (
-            <Button 
-              asChild 
+            <Button
+              asChild
               className={cn(
                 "h-10 px-6 text-xs font-black uppercase relative overflow-hidden group rounded-none min-w-[120px]",
-                isAnime ? "bg-cyber-pink text-white border-2 border-black" : "bg-emerald-600 text-white"
+                isAnime ? "bg-cyber-pink text-white border-2 border-black" : "bg-primary text-primary-foreground font-serif shadow-sm hover:scale-105"
               )}
             >
               <Link href="/login">
@@ -243,11 +245,11 @@ export function Navbar() {
 
         {/* Mobile Controls */}
         <div className="lg:hidden flex items-center gap-4">
-          <button 
+          <button
             className={cn(
               "p-2",
-              isAnime ? "text-white border-2 border-white" : "text-slate-300 border border-slate-700"
-            )} 
+              isAnime ? "text-white border-2 border-white" : "text-slate-600 border border-slate-300 rounded"
+            )}
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X size={20} /> : <Menu size={20} />}
@@ -264,7 +266,7 @@ export function Navbar() {
             exit={{ height: 0, opacity: 0 }}
             className={cn(
               "lg:hidden absolute top-full left-0 right-0 overflow-hidden",
-              isAnime ? "bg-black/95 border-b-4 border-cyber-cyan" : "bg-slate-900/95 border-b border-emerald-500/20"
+              isAnime ? "bg-black/95 border-b-4 border-cyber-cyan" : "bg-white/95 border-b shadow-md border-primary/20 backdrop-blur-md"
             )}
           >
             <div className="flex flex-col gap-6 p-8">
@@ -275,7 +277,7 @@ export function Navbar() {
                   onClick={() => setIsOpen(false)}
                   className={cn(
                     "text-xl font-black uppercase italic",
-                    isAnime ? "text-white hover:text-cyber-cyan" : "text-slate-300 hover:text-emerald-400"
+                    isAnime ? "text-white hover:text-cyber-cyan" : "text-slate-600 hover:text-primary not-italic font-serif"
                   )}
                 >
                   {link.name}

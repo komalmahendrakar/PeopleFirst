@@ -7,6 +7,8 @@ import { collection, getDocs, query, limit } from "firebase/firestore";
 import { ShieldCheck, Lock, Loader2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { motion, AnimatePresence } from "framer-motion";
+import { useReality } from "./reality-context";
+import { cn } from "@/lib/utils";
 
 /**
  * @fileOverview SecurityAudit component
@@ -15,19 +17,20 @@ import { motion, AnimatePresence } from "framer-motion";
  */
 export function SecurityAudit() {
   const { user, isUserLoading } = useUser();
+  const { isAnime } = useReality();
   const db = useFirestore();
   const [status, setStatus] = useState<"idle" | "testing" | "verified" | "failed">("idle");
 
   const runAudit = async () => {
     if (user) return; // Audit is designed for unauthenticated state verification
-    
+
     setStatus("testing");
-    
+
     try {
       // Attempt a restricted read operation
       const q = query(collection(db, "projectInquiries"), limit(1));
       await getDocs(q);
-      
+
       // If we reach here while logged out, it means the rules didn't block us
       setStatus("failed");
     } catch (e: any) {
@@ -55,10 +58,13 @@ export function SecurityAudit() {
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             key="verified"
           >
-            <Alert className="bg-emerald-500/20 border-emerald-500/50 text-emerald-400 w-72 shadow-2xl backdrop-blur-xl rounded-2xl">
-              <ShieldCheck className="h-5 w-5" />
-              <AlertTitle className="font-bold tracking-tight">Shield Verified</AlertTitle>
-              <AlertDescription className="text-xs opacity-80">
+            <Alert className={cn(
+              "w-72 shadow-2xl backdrop-blur-xl rounded-2xl",
+              isAnime ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-400" : "bg-white border-primary/20 text-slate-900"
+            )}>
+              <ShieldCheck className={cn("h-5 w-5", !isAnime && "text-primary")} />
+              <AlertTitle className={cn("font-bold tracking-tight", !isAnime && "font-serif")}>Shield Verified</AlertTitle>
+              <AlertDescription className={cn("text-xs opacity-80", !isAnime && "font-serif")}>
                 Infrastructure Audit Passed: Unauthorized read attempts are correctly denied by RBAC rules.
               </AlertDescription>
             </Alert>
@@ -69,21 +75,26 @@ export function SecurityAudit() {
             animate={{ opacity: 1, y: 0 }}
             key="button"
           >
-            <Button 
+            <Button
               onClick={runAudit}
               disabled={status === "testing"}
-              variant="outline" 
-              className="bg-slate-900/80 border-primary/30 text-primary-foreground hover:bg-slate-800 gap-2 rounded-full h-12 px-6 shadow-xl backdrop-blur-md group"
+              variant="outline"
+              className={cn(
+                "gap-2 rounded-full h-12 px-6 shadow-xl backdrop-blur-md group transition-all",
+                isAnime ? "bg-slate-900/80 border-primary/30 text-primary-foreground hover:bg-slate-800" : "bg-white border-primary/20 text-slate-900 hover:bg-slate-50 font-serif"
+              )}
             >
               {status === "testing" ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin text-accent" />
+                  <Loader2 className={cn("h-4 w-4 animate-spin", isAnime ? "text-accent" : "text-primary")} />
                   <span>Auditing...</span>
                 </>
               ) : (
                 <>
-                  <Lock className="h-4 w-4 text-primary group-hover:text-accent transition-colors" />
-                  <span className="font-bold uppercase text-[10px] tracking-widest">Run Security Audit</span>
+                  <Lock className={cn("h-4 w-4 transition-colors", isAnime ? "text-primary group-hover:text-accent" : "text-primary")} />
+                  <span className={cn("font-bold uppercase text-[10px] tracking-widest", !isAnime && "normal-case text-xs")}>
+                    {isAnime ? "Run Security Audit" : "System Security Audit"}
+                  </span>
                 </>
               )}
             </Button>

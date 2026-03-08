@@ -32,20 +32,20 @@ export function Footer() {
         `drop-shadow(0 0 10px ${color})`,
       ] : `drop-shadow(0 0 15px ${color})`,
       transition: {
-        x: { repeat: Infinity, duration: 0.1, ease: "linear" },
-        y: { repeat: Infinity, duration: 0.07, ease: "linear" },
+        x: { repeat: Infinity, duration: 0.1, ease: "linear" as const },
+        y: { repeat: Infinity, duration: 0.07, ease: "linear" as const },
         filter: { repeat: Infinity, duration: 0.2 },
-        scale: { type: "spring", stiffness: 500, damping: 15 },
+        scale: { type: "spring" as const, stiffness: 500, damping: 15 },
         color: { duration: 0.2 }
       },
     }),
-    tap: { scale: 0.9, transition: { type: "spring", stiffness: 600, damping: 20 } }
+    tap: { scale: 0.9, transition: { type: "spring" as const, stiffness: 600, damping: 20 } }
   };
 
   return (
     <footer className={cn(
       "py-10 lg:py-14 relative z-10 overflow-hidden halftone-bg transition-colors duration-500",
-      isAnime ? "bg-slate-900 border-t-4 border-cyber-cyan shadow-[0_-4px_30px_rgba(0,255,255,0.2)]" : "bg-slate-950 border-t border-emerald-500/10"
+      isAnime ? "bg-slate-900 border-t-4 border-cyber-cyan shadow-[0_-4px_30px_rgba(0,255,255,0.2)]" : "bg-white border-t border-primary/20"
     )}>
       {/* Moving Scanline Overlay - Subtle */}
       {isAnime && (
@@ -57,18 +57,18 @@ export function Footer() {
       <div className="container max-w-7xl mx-auto px-6 lg:px-10 relative z-20">
         {/* Main HUD Row */}
         <div className="flex flex-col lg:flex-row justify-between items-center gap-8 lg:gap-4 mb-8">
-          
+
           {/* Section 1: Brand Logo - Slightly Shrunk */}
           <div className="flex flex-col items-center lg:items-start">
-            <motion.div 
+            <motion.div
               whileHover={{ skewX: isAnime ? -10 : 0, scale: 1.05 }}
               className={cn(
-                "text-3xl lg:text-4xl font-black italic tracking-tighter flex flex-col leading-none mb-1",
-                !isAnime && "not-italic font-sans tracking-tight"
+                "text-2xl lg:text-3xl font-black italic tracking-tighter flex flex-col leading-none mb-1",
+                !isAnime && "not-italic font-serif tracking-tight"
               )}
             >
-              <span className="text-white">PEOPLE</span>
-              <span className={isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"}>FIRST</span>
+              <span className={isAnime ? "text-white" : "text-slate-900"}>PEOPLE</span>
+              <span className={isAnime ? "text-cyber-pink pink-text-glow" : "text-primary"}>FIRST</span>
             </motion.div>
             {isAnime && (
               <div className="text-destructive font-black text-[10px] uppercase tracking-[0.4em] mb-1 opacity-70">
@@ -77,7 +77,7 @@ export function Footer() {
             )}
             <p className={cn(
               "font-bold uppercase text-[8px] tracking-[0.3em]",
-              isAnime ? "text-muted-foreground" : "font-sans normal-case text-slate-500"
+              isAnime ? "text-muted-foreground" : "font-serif normal-case text-slate-500"
             )}>
               {isAnime ? "Digital Architecture: Level Up." : "Strategic technical solutions."}
             </p>
@@ -100,7 +100,7 @@ export function Footer() {
                   whileTap="tap"
                   className={cn(
                     "transition-colors",
-                    isAnime ? "text-white" : "text-slate-500 hover:text-emerald-500"
+                    isAnime ? "text-white" : "text-slate-400 hover:text-primary"
                   )}
                   aria-label={social.label}
                 >
@@ -112,17 +112,17 @@ export function Footer() {
 
           {/* Section 3: Compact Tactical Hotline Command */}
           <div className="flex flex-col items-center lg:items-end gap-1 text-center lg:text-right group">
-            <motion.div 
+            <motion.div
               className={cn(
                 "text-[10px] lg:text-xs font-black uppercase tracking-tighter italic mb-0.5",
-                isAnime ? "text-cyber-pink pink-text-glow" : "text-emerald-500"
+                isAnime ? "text-cyber-pink pink-text-glow" : "text-primary font-serif font-bold"
               )}
-              animate={isHotlineHovered ? { color: "#4ade80", scale: [1, 1.05, 1] } : {}}
-              transition={isHotlineHovered ? { repeat: Infinity, duration: 0.5 } : {}}
+              animate={isHotlineHovered && isAnime ? { color: "#4ade80", scale: [1, 1.05, 1] } : {}}
+              transition={(isHotlineHovered && isAnime) ? { repeat: Infinity, duration: 0.5 } : {}}
             >
               {isHotlineHovered ? "[ HOTLINE ACTIVE // ホットライン有効 ]" : "[ INITIATE LEVEL-UP PROTOCOL ]"}
             </motion.div>
-            
+
             <div className="flex flex-col items-center lg:items-end gap-0.5 mb-1">
               {[
                 "RECODE YOUR REALITY",
@@ -131,7 +131,7 @@ export function Footer() {
               ].map((point) => (
                 <span key={point} className={cn(
                   "text-[8px] lg:text-[10px] font-mono uppercase tracking-[0.3em]",
-                  isAnime ? "text-cyber-cyan cyber-text-glow" : "text-slate-500"
+                  isAnime ? "text-cyber-cyan cyber-text-glow" : "text-slate-400 font-serif"
                 )}>
                   ✦ {point}
                 </span>
@@ -151,8 +151,8 @@ export function Footer() {
                 whileHover={{ x: [-1, 1, 0], scale: 1.02 }}
                 transition={{ repeat: Infinity, duration: 0.1 }}
                 className={cn(
-                  "text-3xl lg:text-5xl font-black font-mono tracking-tighter transition-all",
-                  isAnime ? "text-cyber-cyan drop-shadow-[0_0_15px_rgba(0,255,255,0.7)]" : "text-white"
+                  "text-2xl lg:text-4xl font-black font-mono tracking-tighter transition-all",
+                  isAnime ? "text-cyber-cyan drop-shadow-[0_0_15px_rgba(0,255,255,0.7)]" : "text-slate-900 font-serif"
                 )}
               >
                 +91 9818339105
@@ -166,18 +166,21 @@ export function Footer() {
               <motion.button
                 onClick={scrollToTop}
                 whileHover={{ scale: 1.15, rotate: 360 }}
-                transition={{ 
+                transition={{
                   rotate: { duration: 0.5 }
                 }}
                 className={cn(
                   "p-4 lg:p-5 transition-all group",
-                  isAnime ? "bg-black text-white rounded-full border-4 border-white shadow-manga hover:bg-cyber-cyan hover:text-black" : "bg-slate-900 text-emerald-500 border border-emerald-500/20 rounded-xl hover:bg-emerald-500 hover:text-white"
+                  isAnime ? "bg-black text-white rounded-full border-4 border-white shadow-manga hover:bg-cyber-cyan hover:text-black" : "bg-white text-primary border border-primary/20 rounded-xl hover:bg-primary hover:text-white"
                 )}
               >
                 <ArrowUp className="h-6 w-6 lg:h-8 lg:w-8 transition-transform group-hover:-translate-y-1" strokeWidth={4} />
               </motion.button>
             </Magnetic>
-            <span className="text-[8px] font-black uppercase text-white/30 tracking-[0.4em] font-mono">APEX</span>
+            <span className={cn(
+              "text-[8px] font-black uppercase tracking-[0.4em] font-mono",
+              isAnime ? "text-white/30" : "text-slate-300"
+            )}>APEX</span>
           </div>
 
         </div>
@@ -185,22 +188,22 @@ export function Footer() {
         {/* Status Bar & Copyright - Thin */}
         <div className={cn("flex flex-col md:flex-row justify-between items-center pt-6 border-t gap-4", isAnime ? "border-white/10" : "border-emerald-500/5")}>
           <div className={cn(
-            "flex items-center gap-4 font-mono text-[8px] lg:text-[10px]",
-            isAnime ? "text-emerald-500 animate-pulse" : "text-slate-600"
+            "flex items-center gap-4 font-mono text-[7px] lg:text-[8px]",
+            isAnime ? "text-emerald-500 animate-pulse" : "text-slate-400"
           )}>
             <span className={cn(
               "w-2 h-2 rounded-full",
-              isAnime ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-slate-700"
+              isAnime ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-primary/20 border border-primary/40"
             )} />
             [ SYSTEM: ONLINE // LATENCY: 24MS ]
           </div>
 
           <div className="flex items-center gap-4 text-[8px] lg:text-[10px] font-mono font-black uppercase text-muted-foreground tracking-tighter">
             <span>© {new Date().getFullYear()} PeopleFirst.</span>
-            
+
             <div className={cn(
               "px-2 py-1 rounded-sm flex flex-col items-center justify-center scale-75 opacity-70",
-              isAnime ? "border-2 border-destructive text-destructive bg-black/20" : "border border-emerald-500 text-emerald-500"
+              isAnime ? "border-2 border-destructive text-destructive bg-black/20" : "border border-primary text-primary"
             )}>
               {isAnime ? (
                 <>

@@ -27,33 +27,55 @@
   }
 
   .corporate {
-    --background: 220 15% 10%;
-    --foreground: 210 20% 98%;
-    --card: 220 15% 15%;
-    --card-foreground: 210 20% 98%;
-    --popover: 220 15% 10%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 160 84% 39%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 220 70% 50%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 220 15% 20%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 160 84% 39%;
-    --accent-foreground: 210 20% 98%;
+    --background: 0 0% 98%;
+    --foreground: 220 40% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 40% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 40% 15%;
+    --primary: 215 90% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 20% 92%;
+    --secondary-foreground: 220 40% 15%;
+    --muted: 215 20% 92%;
+    --muted-foreground: 215 20% 40%;
+    --accent: 215 90% 45%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 215 20% 25%;
-    --input: 215 20% 20%;
-    --ring: 160 84% 39%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 15% 85%;
+    --input: 220 15% 85%;
+    --ring: 215 90% 45%;
     --radius: 8px;
+    font-family: "Times New Roman", Times, serif;
   }
+}
+
+@keyframes gradientMove {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hero-gradient-bg {
+  background: linear-gradient(-45deg, #ffffff, #f0f8ff, #e6f2ff, #cce6ff);
+  background-size: 400% 400%;
+  animation: gradientMove 15s ease infinite;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground font-body overflow-x-hidden antialiased transition-colors duration-500;
   }
@@ -108,10 +130,8 @@
   height: 100%;
   pointer-events: none;
   z-index: 1000;
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%,
-    rgba(0, 0, 0, 0.1) 50%
-  );
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.1) 50%);
   background-size: 100% 2px;
 }
 
@@ -123,17 +143,13 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(
-    circle at center,
-    transparent 20%,
-    rgba(255, 255, 255, 0.05) 100%
-  ),
-  repeating-conic-gradient(
-    from 0deg,
-    transparent 0deg 1deg,
-    rgba(255, 255, 255, 0.03) 1deg 2deg,
-    transparent 2deg 360deg
-  );
+  background-image: radial-gradient(circle at center,
+      transparent 20%,
+      rgba(255, 255, 255, 0.05) 100%),
+    repeating-conic-gradient(from 0deg,
+      transparent 0deg 1deg,
+      rgba(255, 255, 255, 0.03) 1deg 2deg,
+      transparent 2deg 360deg);
   z-index: 5;
 }
 
@@ -142,11 +158,28 @@
 }
 
 @keyframes glitch {
-  0% { transform: translate(0); }
-  2% { transform: translate(-2px, 2px); filter: hue-rotate(90deg); }
-  4% { transform: translate(2px, -2px); filter: hue-rotate(-90deg); }
-  6% { transform: translate(0); filter: none; }
-  100% { transform: translate(0); }
+  0% {
+    transform: translate(0);
+  }
+
+  2% {
+    transform: translate(-2px, 2px);
+    filter: hue-rotate(90deg);
+  }
+
+  4% {
+    transform: translate(2px, -2px);
+    filter: hue-rotate(-90deg);
+  }
+
+  6% {
+    transform: translate(0);
+    filter: none;
+  }
+
+  100% {
+    transform: translate(0);
+  }
 }
 
 .animate-glitch {

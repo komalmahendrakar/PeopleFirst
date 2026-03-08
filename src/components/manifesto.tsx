@@ -1,97 +1,112 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
-import { Quote, CheckCircle, Shield } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Quote } from "lucide-react";
 import { useReality } from "./reality-context";
 import { cn } from "@/lib/utils";
 
 /**
  * Manifesto Component
- * A high-impact, cinematic anime-style quote section.
+ * Both anime + professional use true scroll-linked character reveal.
+ * - Scroll down → chars type in with original colors
+ * - Stop → pauses
+ * - Scroll up → chars go back to ghosted
  */
 export function Manifesto() {
   const { isAnime } = useReality();
-  const containerRef = useRef(null);
-  const isInView = useInView(containerRef, { once: true, amount: 0.3 });
+  const containerRef = useRef<HTMLElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [revealedCount, setRevealedCount] = useState(0);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  useEffect(() => { setMounted(true); }, []);
 
+  // ── Sentences ──
   const animeSentences = [
     "Design is not just what it looks like and feels like.",
     "Design is how it works...",
-    "...and who it works for."
+    "...and who it works for.",
   ];
 
   const corpSentences = [
     "Excellence in Engineering is the standard.",
     "Data-Driven Architecture is the catalyst...",
-    "...and User ROI is the definitive metric."
+    "...and User ROI is the definitive metric.",
+    "— Strategic Operations Division",
   ];
 
-  const sentences = isAnime ? animeSentences : corpSentences;
+  const activeSentences = isAnime ? animeSentences : corpSentences;
+  const totalChars = activeSentences.reduce((acc, s) => acc + s.length, 0);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.6,
-        delayChildren: 0.3,
-      },
-    },
+  // ── Shared scroll-linked reveal (both modes) ──
+  useEffect(() => {
+    const section = containerRef.current;
+    if (!section) return;
+
+    const handleScroll = () => {
+      const rect = section.getBoundingClientRect();
+      const windowH = window.innerHeight;
+      const midScreen = windowH / 2;
+
+      // Start ONLY when section top hits the middle of the screen
+      // Finish when section top reaches the top of the screen
+      const start = midScreen;
+      const end = -rect.height * 0.5;
+      const progress = Math.min(1, Math.max(0, (start - rect.top) / (start - end)));
+      setRevealedCount(Math.floor(progress * totalChars));
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [totalChars]);
+
+  // Reset revealedCount when mode switches
+  useEffect(() => { setRevealedCount(0); }, [isAnime]);
+
+  // Get flat global char index across all sentences
+  const getGlobalIndex = (sentenceIdx: number, charIdx: number) => {
+    let count = 0;
+    for (let i = 0; i < sentenceIdx; i++) count += activeSentences[i].length;
+    return count + charIdx;
   };
 
-  const itemVariants = {
-    hidden: { 
-      opacity: 0, 
-      scale: 1.2,
-      y: 30,
-      filter: "blur(8px)"
-    },
-    visible: { 
-      opacity: 1, 
-      scale: 1,
-      y: 0,
-      filter: "blur(0px)",
-      transition: { 
-        type: "spring", 
-        damping: 15, 
-        stiffness: 100 
-      }
-    },
+  // Color helpers
+  const getRevealedColor = (sIdx: number) => {
+    if (!isAnime) return "rgba(255,255,255,1)";
+    // Anime: first sentence white, rest cyan glow
+    return sIdx === 0
+      ? "rgba(255,255,255,1)"
+      : "rgba(0,255,255,1)";
   };
 
-  const shakeVariants = {
-    visible: {
-      x: isAnime ? [0, -5, 5, -3, 3, 0] : [0],
-      transition: { duration: 0.3 }
-    }
-  };
+  const getGhostedColor = () =>
+    isAnime
+      ? "rgba(255,255,255,0.12)"       // dark ghost on black bg
+      : "rgba(186,230,253,0.28)";       // pale sky-blue ghost on blue bg
 
   return (
-    <section 
+    <section
       ref={containerRef}
       className={cn(
-        "py-24 lg:py-48 relative overflow-hidden flex items-center justify-center min-h-[60vh] lg:min-h-[70vh]",
-        isAnime ? "bg-black" : "bg-slate-950"
+        "py-32 lg:py-64 relative overflow-hidden flex items-center justify-center min-h-[100vh] lg:min-h-[140vh]",
+        isAnime ? "bg-black" : "bg-blue-700"
       )}
     >
       {/* Background Mesh Gradient */}
       <div className="absolute inset-0 z-0">
         <div className={cn(
           "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] h-[90vw] opacity-50",
-          isAnime ? "bg-[radial-gradient(circle,rgba(0,255,255,0.06)_0%,transparent_70%)]" : "bg-[radial-gradient(circle,rgba(16,185,129,0.05)_0%,transparent_70%)]"
+          isAnime
+            ? "bg-[radial-gradient(circle,rgba(0,255,255,0.06)_0%,transparent_70%)]"
+            : "bg-[radial-gradient(circle,rgba(255,255,255,0.08)_0%,transparent_70%)]"
         )} />
       </div>
 
-      {/* Anime Speed Line Background Pattern */}
+      {/* Anime Speed Lines */}
       <AnimatePresence>
         {isAnime && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -108,14 +123,12 @@ export function Manifesto() {
               </defs>
               <rect width="100%" height="100%" fill="url(#katakana-pattern)" />
               {mounted && [...Array(24)].map((_, i) => (
-                <line 
+                <line
                   key={i}
-                  x1="500" y1="500" 
-                  x2={(500 + Math.cos((i * 15) * Math.PI / 180) * 800).toFixed(2)} 
-                  y2={(500 + Math.sin((i * 15) * Math.PI / 180) * 800).toFixed(2)} 
-                  stroke="white" 
-                  strokeWidth="1" 
-                  strokeDasharray="5,15"
+                  x1="500" y1="500"
+                  x2={(500 + Math.cos((i * 15 * Math.PI) / 180) * 800).toFixed(2)}
+                  y2={(500 + Math.sin((i * 15 * Math.PI) / 180) * 800).toFixed(2)}
+                  stroke="white" strokeWidth="1" strokeDasharray="5,15"
                 />
               ))}
             </svg>
@@ -123,88 +136,119 @@ export function Manifesto() {
         )}
       </AnimatePresence>
 
-      <div className="container max-w-7xl mx-auto px-6 relative z-10">
-        {/* Philosphy Label */}
+      <div className="container max-w-4xl mx-auto px-6 relative z-10">
+
+        {/* Side label */}
         <div className="absolute -left-6 top-1/2 -translate-y-1/2 -rotate-90 hidden xl:block">
           <span className={cn(
             "text-[8px] font-black uppercase tracking-[0.6em] whitespace-nowrap",
-            isAnime ? "text-cyber-cyan cyber-text-glow" : "text-emerald-500 opacity-50"
+            isAnime ? "text-cyber-cyan cyber-text-glow" : "text-blue-200 opacity-60 font-serif"
           )}>
             {isAnime ? "OUR PHILOSOPHY // 哲学" : "STRATEGIC VISION"}
           </span>
         </div>
 
-        {/* Large Neon Quotes */}
+        {/* Opening quote */}
         <div className={cn(
           "absolute -top-6 lg:-top-12 left-1/2 -translate-x-[150px] lg:-translate-x-[200px] opacity-10 lg:opacity-20",
-          isAnime ? "text-cyber-pink" : "text-emerald-500"
+          isAnime ? "text-cyber-pink" : "text-blue-200"
         )}>
           <Quote className="h-32 w-32 lg:h-48 lg:w-48 rotate-180" />
         </div>
 
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-          className="text-center space-y-4 lg:space-y-8"
-        >
-          {sentences.map((sentence, idx) => (
-            <motion.div
-              key={idx}
-              variants={itemVariants}
-              className="relative"
-            >
-              <motion.h2
-                variants={shakeVariants}
-                className={cn(
-                  "text-[clamp(1.75rem,5vw,5.5rem)] font-black italic tracking-tighter text-white uppercase font-playfair drop-shadow-[0_0_15px_rgba(0,255,255,0.4)] leading-tight lg:leading-none",
-                  !isAnime && "not-italic font-sans tracking-tight drop-shadow-none"
-                )}
-              >
-                {sentence}
-              </motion.h2>
-            </motion.div>
-          ))}
+        {/* ── ANIME MODE: scroll-linked, original anime colors ── */}
+        {isAnime && (
+          <div className="text-center space-y-8 lg:space-y-12 max-w-2xl mx-auto">
+            {animeSentences.map((sentence, sIdx) => (
+              <div key={sIdx} className="relative">
+                <h2 className="text-[clamp(1.5rem,3.5vw,2.75rem)] font-black italic tracking-tighter uppercase font-playfair drop-shadow-[0_0_15px_rgba(0,255,255,0.4)] leading-tight lg:leading-tight">
+                  {sentence.split("").map((char, cIdx) => {
+                    const isRevealed = getGlobalIndex(sIdx, cIdx) < revealedCount;
+                    return (
+                      <span
+                        key={cIdx}
+                        style={{
+                          color: isRevealed ? getRevealedColor(sIdx) : getGhostedColor(),
+                          transition: "color 0.06s linear",
+                        }}
+                      >
+                        {char}
+                      </span>
+                    );
+                  })}
+                </h2>
+              </div>
+            ))}
+          </div>
+        )}
 
-          {/* Signature and Stamp */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ delay: 2.2, duration: 1 }}
-            className="flex flex-col items-end mt-10 lg:mt-16 max-w-4xl mx-auto pr-4 lg:pr-8"
-          >
-            <div className="relative group">
-              <p className={cn(
-                "font-caveat text-3xl lg:text-5xl -rotate-3",
-                isAnime ? "text-cyber-cyan pink-text-glow" : "text-emerald-500 font-sans not-italic font-bold rotate-0 text-2xl"
-              )}>
-                {isAnime ? "- The PeopleFirst Way" : "— Strategic Operations Division"}
-              </p>
-              
-              {/* Verified Stamp */}
-              <motion.div
-                initial={{ scale: 0, rotate: -45 }}
-                animate={isInView ? { scale: 1, rotate: -15 } : {}}
-                transition={{ delay: 3, type: "spring" }}
-                className={cn(
-                  "absolute -right-8 -top-6 p-0.5 lg:p-1 rounded-sm flex flex-col items-center justify-center opacity-80",
-                  isAnime ? "border-2 lg:border-4 border-cyber-pink text-cyber-pink" : "border border-emerald-500 text-emerald-500"
-                )}
-              >
-                {isAnime ? <CheckCircle className="h-3 w-3 lg:h-4 lg:w-4" /> : <Shield className="h-3 w-3 lg:h-4 lg:w-4" />}
-                <span className="text-[6px] lg:text-[8px] font-black uppercase tracking-tighter">Verified</span>
-              </motion.div>
-            </div>
-          </motion.div>
-        </motion.div>
+        {/* ── PROFESSIONAL MODE: centered cinematic uniform layout ── */}
+        {!isAnime && (
+          <div className="w-full max-w-4xl mx-auto px-6 flex flex-col items-center text-center gap-8 lg:gap-12">
 
-        {/* Closing Neon Quotes */}
+            {/* Lines 1–3 */}
+            {corpSentences.slice(0, 3).map((sentence, sIdx) => (
+              <h2
+                key={sIdx}
+                className="font-playfair font-bold tracking-tight leading-[1.2] text-[clamp(2.2rem,5.5vw,4.5rem)] w-full"
+              >
+                {sentence.split("").map((char, cIdx) => {
+                  const isRevealed = getGlobalIndex(sIdx, cIdx) < revealedCount;
+                  return (
+                    <span
+                      key={cIdx}
+                      style={{
+                        color: isRevealed ? "rgba(255,255,255,1)" : getGhostedColor(),
+                        transition: "color 0.06s linear",
+                      }}
+                    >
+                      {char}
+                    </span>
+                  );
+                })}
+              </h2>
+            ))}
+
+            {/* Thin divider */}
+            <div
+              className="w-24 h-px"
+              style={{
+                background: revealedCount > corpSentences.slice(0, 2).reduce((a, s) => a + s.length, 0)
+                  ? "rgba(255,255,255,0.4)"
+                  : "rgba(186,230,253,0.1)",
+                transition: "background 0.5s linear",
+              }}
+            />
+
+            {/* Line 4: attribution */}
+            <p className="font-caveat text-[clamp(1.1rem,2.2vw,1.8rem)] tracking-[0.3em] uppercase">
+              {corpSentences[3].split("").map((char, cIdx) => {
+                const isRevealed = getGlobalIndex(3, cIdx) < revealedCount;
+                return (
+                  <span
+                    key={cIdx}
+                    style={{
+                      color: isRevealed ? "rgba(255,255,255,0.9)" : getGhostedColor(),
+                      transition: "color 0.06s linear",
+                    }}
+                  >
+                    {char}
+                  </span>
+                );
+              })}
+            </p>
+
+          </div>
+        )}
+
+        {/* Closing quote */}
         <div className={cn(
           "absolute -bottom-6 lg:-bottom-12 left-1/2 translate-x-[100px] lg:translate-x-[150px] opacity-10 lg:opacity-20",
-          isAnime ? "text-cyber-pink" : "text-emerald-500"
+          isAnime ? "text-cyber-pink" : "text-blue-200"
         )}>
           <Quote className="h-32 w-32 lg:h-48 lg:w-48" />
         </div>
+
       </div>
     </section>
   );
